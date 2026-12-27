@@ -1,0 +1,106 @@
+{
+	"project": "BETWEEN BITES",
+	"schema_version": 1,
+	"entries": [
+		{
+			"name": "Godot Engine",
+			"category": "Engine",
+			"creator": "Godot Engine contributors",
+			"source_url": "https://godotengine.org/license",
+			"license": "MIT License",
+			"status": "Active",
+			"local_path": "",
+			"notes": "Game engine powering BETWEEN BITES (GL Compatibility renderer)."
+		},
+		{
+			"name": "KayKit: Restaurant Bits",
+			"category": "3D Models",
+			"creator": "Kay Lousberg",
+			"source_url": "https://kaylousberg.itch.io/restaurant-bits",
+			"license": "CC0 1.0",
+			"status": "Active",
+			"local_path": "res://assets/3d/restaurant/",
+			"notes": "Stylized low-poly kitchen, diner furniture, utensils, and food models."
+		},
+		{
+			"name": "KayKit: Space Base Bits",
+			"category": "3D Models",
+			"creator": "Kay Lousberg",
+			"source_url": "https://kaylousberg.itch.io/space-base-bits",
+			"license": "CC0 1.0",
+			"status": "Active",
+			"local_path": "res://assets/3d/planet/",
+			"notes": "Stylized low-poly alien planet terrain, landers, and exterior props."
+		},
+		{
+			"name": "Fredoka",
+			"category": "Fonts",
+			"creator": "The Fredoka Project Authors",
+			"source_url": "https://fonts.google.com/specimen/Fredoka",
+			"license": "SIL OFL 1.1",
+			"status": "Active",
+			"local_path": "res://assets/fonts/fredoka_regular.ttf",
+			"notes": "Rounded UI body font family."
+		},
+		{
+			"name": "Lilita One",
+			"category": "Fonts",
+			"creator": "Juan Montoreano",
+			"source_url": "https://fonts.google.com/specimen/Lilita+One",
+			"license": "SIL OFL 1.1",
+			"status": "Active",
+			"local_path": "res://assets/fonts/lilitaone_regular.ttf",
+			"notes": "Display heading and button font."
+		},
+		{
+			"name": "PVFX Foundry",
+			"category": "VFX",
+			"creator": "nerijs",
+			"source_url": "https://nerijs.itch.io/pvfx-foundry",
+			"license": "CC0 1.0 Public Domain",
+			"status": "Active / Ready",
+			"local_path": "res://assets/vfx/pvfx/",
+			"notes": "Locally confirmed CC0 1.0 Public Domain via CATALOG.html, IMPORTING.md, and godot4_importer/pvfx_import.gd (companion catalog: https://pvfx.deimos.studio)."
+		},
+		{
+			"name": "SpriteCanvas Fantasy Monsters",
+			"category": "2D Sprites",
+			"creator": "SpriteCanvas",
+			"source_url": "https://spritecanvas.com/free-sprite-sheets/",
+			"license": "CC0 1.0 Universal",
+			"status": "Active / Ready",
+			"local_path": "res://assets/sprites/monsters/",
+			"notes": "Locally confirmed via README.txt and per-monster LICENSE.txt (goblin, golem, mushroom, slime). AI-generated in the SpriteCanvas workflow; credit optional."
+		},
+		{
+			"name": "Food & Space Rations Icons",
+			"category": "2D Sprites",
+			"creator": "[TODO: confirm source & license]",
+			"source_url": "",
+			"license": "[TODO: confirm source & license]",
+			"status": "Unverified — [TODO: confirm source & license]",
+			"local_path": "res://assets/sprites/icons/",
+			"notes": "32 PNG icons. No local README or LICENSE file found; verify original creator and license before release."
+		},
+		{
+			"name": "Audio SFX & Ambience",
+			"category": "Audio",
+			"creator": "[TODO: confirm source & license]",
+			"source_url": "",
+			"license": "[TODO: confirm source & license]",
+			"status": "Unverified — [TODO: confirm source & license]",
+			"local_path": "res://assets/audio/",
+			"notes": "77 SFX and 5 ambience files (cafe_, kitchen_, tea_ prefixes). No local README or LICENSE file found; verify original creator and license before release."
+		},
+		{
+			"name": "Kenney UI Pack",
+			"category": "UI",
+			"creator": "Kenney",
+			"source_url": "https://kenney-assets.itch.io/ui-pack",
+			"license": "CC0 1.0",
+			"status": "Currently unused / ignored",
+			"local_path": "res://assets/ui/kenney/",
+			"notes": "Excluded from Godot import via assets/ui/kenney/.gdignore for Android import performance."
+		}
+	]
+}

@@ -9,7 +9,8 @@ exports/
 *.keystore
 *.jks
 
-# Logs & OS junk
+# Logs, OS & Android junk
 *.log
 .DS_Store
 Thumbs.db
+.nomedia

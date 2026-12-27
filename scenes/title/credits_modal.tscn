@@ -1,0 +1,83 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/credits_modal.gd" id="1_script"]
+[ext_resource type="Theme" path="res://data/ui_theme.tres" id="2_theme"]
+
+[node name="CreditsModal" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.105882, 0.0745098, 0.0901961, 0.72)
+
+[node name="Center" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 32
+
+[node name="ModalCard" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(780, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 3
+
+[node name="VBox" type="VBoxContainer" parent="Center/ModalCard"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HeaderBar" type="HBoxContainer" parent="Center/ModalCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="Center/ModalCard/VBox/HeaderBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+text = "CREDITS & LICENSES"
+vertical_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Center/ModalCard/VBox/HeaderBar"]
+custom_minimum_size = Vector2(148, 64)
+layout_mode = 2
+text = "CLOSE"
+
+[node name="SubtitleLabel" type="Label" parent="Center/ModalCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Click any source link to open in your browser, or select text to copy."
+autowrap_mode = 3
+
+[node name="Divider" type="ColorRect" parent="Center/ModalCard/VBox"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+color = Color(0.164706, 0.117647, 0.109804, 0.22)
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Center/ModalCard/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="EntriesList" type="VBoxContainer" parent="Center/ModalCard/VBox/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
