@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/game_controller.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/diner/diner_room.tscn" id="2_room"]
+
+[node name="Game" type="Node"]
+script = ExtResource("1_script")
+
+[node name="DinerRoom" parent="." instance=ExtResource("2_room")]
+
+[node name="Collisions" type="Node3D" parent="."]
+
+[node name="Stations" type="Node3D" parent="."]
+
+[node name="Chefs" type="Node3D" parent="."]
+
+[node name="Customers" type="Node3D" parent="."]
+
+[node name="VFX" type="Node3D" parent="."]

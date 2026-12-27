@@ -1,0 +1,181 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/coop_modal.gd" id="1_script"]
+[ext_resource type="Theme" path="res://data/ui_theme.tres" id="2_theme"]
+
+[node name="CoopModal" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0823529, 0.0588235, 0.12549, 0.76)
+
+[node name="Center" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 34
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 34
+
+[node name="ModalCard" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(960, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="VBox" type="VBoxContainer" parent="Center/ModalCard"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HeaderBar" type="HBoxContainer" parent="Center/ModalCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="Center/ModalCard/VBox/HeaderBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+text = "CO-OP LAN KITCHEN"
+vertical_alignment = 1
+
+[node name="PortPill" type="PanelContainer" parent="Center/ModalCard/VBox/HeaderBar"]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="PortLabel" type="Label" parent="Center/ModalCard/VBox/HeaderBar/PortPill"]
+layout_mode = 2
+text = "PORT 7777  •  2 PLAYERS"
+
+[node name="CloseButton" type="Button" parent="Center/ModalCard/VBox/HeaderBar"]
+custom_minimum_size = Vector2(142, 64)
+layout_mode = 2
+text = "CLOSE"
+
+[node name="HintLabel" type="Label" parent="Center/ModalCard/VBox"]
+layout_mode = 2
+text = "Connect both devices to the same Wi-Fi network or mobile hotspot."
+autowrap_mode = 3
+
+[node name="Columns" type="HBoxContainer" parent="Center/ModalCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="HostCard" type="PanelContainer" parent="Center/ModalCard/VBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HostVBox" type="VBoxContainer" parent="Center/ModalCard/VBox/Columns/HostCard"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HostHeading" type="Label" parent="Center/ModalCard/VBox/Columns/HostCard/HostVBox"]
+layout_mode = 2
+text = "HOST GAME"
+
+[node name="IpRow" type="HBoxContainer" parent="Center/ModalCard/VBox/Columns/HostCard/HostVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="IpBox" type="PanelContainer" parent="Center/ModalCard/VBox/Columns/HostCard/HostVBox/IpRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="IpValueLabel" type="Label" parent="Center/ModalCard/VBox/Columns/HostCard/HostVBox/IpRow/IpBox"]
+layout_mode = 2
+text = "192.168.1.1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CopyIpButton" type="Button" parent="Center/ModalCard/VBox/Columns/HostCard/HostVBox/IpRow"]
+custom_minimum_size = Vector2(130, 64)
+layout_mode = 2
+text = "COPY"
+
+[node name="SlotsRow" type="HBoxContainer" parent="Center/ModalCard/VBox/Columns/HostCard/HostVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Chef1Pill" type="PanelContainer" parent="Center/ModalCard/VBox/Columns/HostCard/HostVBox/SlotsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Chef1Label" type="Label" parent="Center/ModalCard/VBox/Columns/HostCard/HostVBox/SlotsRow/Chef1Pill"]
+layout_mode = 2
+text = "CHEF 1 • OFFLINE"
+horizontal_alignment = 1
+
+[node name="Chef2Pill" type="PanelContainer" parent="Center/ModalCard/VBox/Columns/HostCard/HostVBox/SlotsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Chef2Label" type="Label" parent="Center/ModalCard/VBox/Columns/HostCard/HostVBox/SlotsRow/Chef2Pill"]
+layout_mode = 2
+text = "CHEF 2 • WAITING"
+horizontal_alignment = 1
+
+[node name="HostActionsRow" type="HBoxContainer" parent="Center/ModalCard/VBox/Columns/HostCard/HostVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HostToggleButton" type="Button" parent="Center/ModalCard/VBox/Columns/HostCard/HostVBox/HostActionsRow"]
+custom_minimum_size = Vector2(170, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "HOST LOBBY"
+
+[node name="StartShiftButton" type="Button" parent="Center/ModalCard/VBox/Columns/HostCard/HostVBox/HostActionsRow"]
+custom_minimum_size = Vector2(190, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "START SHIFT"
+
+[node name="JoinCard" type="PanelContainer" parent="Center/ModalCard/VBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="JoinVBox" type="VBoxContainer" parent="Center/ModalCard/VBox/Columns/JoinCard"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="JoinHeading" type="Label" parent="Center/ModalCard/VBox/Columns/JoinCard/JoinVBox"]
+layout_mode = 2
+text = "JOIN GAME"
+
+[node name="IpInputLabel" type="Label" parent="Center/ModalCard/VBox/Columns/JoinCard/JoinVBox"]
+layout_mode = 2
+text = "Host IP Address"
+
+[node name="IpLineEdit" type="LineEdit" parent="Center/ModalCard/VBox/Columns/JoinCard/JoinVBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+placeholder_text = "e.g. 192.168.1.42"
+clear_button_enabled = true
+
+[node name="ConnectButton" type="Button" parent="Center/ModalCard/VBox/Columns/JoinCard/JoinVBox"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+text = "CONNECT"
+
+[node name="JoinStatusLabel" type="Label" parent="Center/ModalCard/VBox/Columns/JoinCard/JoinVBox"]
+layout_mode = 2
+text = "Enter the IP shown on the Host device."
+autowrap_mode = 3
