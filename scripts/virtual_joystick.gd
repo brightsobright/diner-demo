@@ -1,4 +1,4 @@
-class_name VirtualJoystick
+class_name DinerJoystick
 extends Control
 ## Responsive multi-touch left-thumb virtual joystick with warm Occult Cozy Diner styling.
 

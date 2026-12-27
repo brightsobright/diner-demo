@@ -16,7 +16,7 @@ const BOLD_FONT_PATH: String = "res://assets/fonts/fredoka_bold.ttf"
 const SEMIBOLD_FONT_PATH: String = "res://assets/fonts/fredoka_semibold.ttf"
 const DISPLAY_FONT_PATH: String = "res://assets/fonts/lilitaone_regular.ttf"
 
-var joystick: VirtualJoystick
+var joystick: DinerJoystick
 
 var _root: Control
 var _world_overlay: Control
@@ -200,8 +200,8 @@ func _build_top_bar() -> void:
 
 func _build_touch_controls() -> void:
 	# Left thumb virtual joystick zone
-	joystick = VirtualJoystick.new()
-	joystick.name = "VirtualJoystick"
+	joystick = DinerJoystick.new()
+	joystick.name = "DinerJoystick"
 	joystick.anchor_left = 0.0
 	joystick.anchor_top = 1.0
 	joystick.anchor_right = 0.0
