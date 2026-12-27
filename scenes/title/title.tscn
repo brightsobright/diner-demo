@@ -1,13 +1,14 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/title_screen.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/diner/diner_room.tscn" id="2_room"]
 [ext_resource type="Theme" path="res://data/ui_theme.tres" id="3_theme"]
 [ext_resource type="PackedScene" path="res://scenes/title/credits_modal.tscn" id="4_credits"]
+[ext_resource type="PackedScene" path="res://scenes/title/coop_modal.tscn" id="5_coop"]
 
 [sub_resource type="Gradient" id="Gradient_scrim"]
-offsets = PackedFloat32Array(0, 0.42, 0.72)
-colors = PackedColorArray(0.0941176, 0.0666667, 0.117647, 0.68, 0.0941176, 0.0666667, 0.117647, 0.32, 0.0941176, 0.0666667, 0.117647, 0)
+offsets = PackedFloat32Array(0, 0.34, 0.56)
+colors = PackedColorArray(0.054902, 0.0431373, 0.113725, 0.82, 0.054902, 0.0431373, 0.113725, 0.38, 0.054902, 0.0431373, 0.113725, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_scrim"]
 gradient = SubResource("Gradient_scrim")
@@ -60,22 +61,22 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 56
-theme_override_constants/margin_top = 40
-theme_override_constants/margin_right = 56
-theme_override_constants/margin_bottom = 40
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 34
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 34
 
 [node name="ContentColumn" type="VBoxContainer" parent="UILayer/UI/TitleOverlay/SafeMargin"]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 26
+theme_override_constants/separation = 22
 
 [node name="LogoBox" type="VBoxContainer" parent="UILayer/UI/TitleOverlay/SafeMargin/ContentColumn"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = -4
+theme_override_constants/separation = -6
 
 [node name="EyebrowPill" type="PanelContainer" parent="UILayer/UI/TitleOverlay/SafeMargin/ContentColumn/LogoBox"]
 layout_mode = 2
@@ -97,15 +98,20 @@ text = "BITES"
 [node name="ButtonStack" type="VBoxContainer" parent="UILayer/UI/TitleOverlay/SafeMargin/ContentColumn"]
 layout_mode = 2
 size_flags_horizontal = 0
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
-[node name="PlayButton" type="Button" parent="UILayer/UI/TitleOverlay/SafeMargin/ContentColumn/ButtonStack"]
-custom_minimum_size = Vector2(276, 74)
+[node name="SoloButton" type="Button" parent="UILayer/UI/TitleOverlay/SafeMargin/ContentColumn/ButtonStack"]
+custom_minimum_size = Vector2(284, 74)
 layout_mode = 2
-text = "PLAY"
+text = "SOLO"
+
+[node name="CoopButton" type="Button" parent="UILayer/UI/TitleOverlay/SafeMargin/ContentColumn/ButtonStack"]
+custom_minimum_size = Vector2(284, 68)
+layout_mode = 2
+text = "CO-OP LAN"
 
 [node name="CreditsButton" type="Button" parent="UILayer/UI/TitleOverlay/SafeMargin/ContentColumn/ButtonStack"]
-custom_minimum_size = Vector2(276, 66)
+custom_minimum_size = Vector2(284, 64)
 layout_mode = 2
 text = "CREDITS"
 
@@ -116,54 +122,37 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -260.0
-offset_top = -46.0
+offset_left = -310.0
+offset_top = -44.0
 offset_right = -24.0
 offset_bottom = -16.0
 grow_horizontal = 0
 grow_vertical = 0
-text = "v0.1  •  DINER PREVIEW"
+text = "v0.3  •  SOLO & LAN CO-OP"
 horizontal_alignment = 2
 
-[node name="RoomPreviewHUD" type="MarginContainer" parent="UILayer/UI"]
+[node name="ToastBanner" type="PanelContainer" parent="UILayer/UI"]
 visible = false
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -320.0
+offset_top = 24.0
+offset_right = 320.0
+offset_bottom = 86.0
 grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 24
-
-[node name="TopBar" type="HBoxContainer" parent="UILayer/UI/RoomPreviewHUD"]
-layout_mode = 2
-size_flags_vertical = 0
-mouse_filter = 2
-theme_override_constants/separation = 16
-
-[node name="BackToTitleButton" type="Button" parent="UILayer/UI/RoomPreviewHUD/TopBar"]
-custom_minimum_size = Vector2(156, 64)
-layout_mode = 2
-text = "TITLE"
-
-[node name="Spacer" type="Control" parent="UILayer/UI/RoomPreviewHUD/TopBar"]
-layout_mode = 2
-size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="StatusPill" type="PanelContainer" parent="UILayer/UI/RoomPreviewHUD/TopBar"]
+[node name="ToastLabel" type="Label" parent="UILayer/UI/ToastBanner"]
 layout_mode = 2
-size_flags_vertical = 4
+text = "Notice"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
-[node name="StatusLabel" type="Label" parent="UILayer/UI/RoomPreviewHUD/TopBar/StatusPill"]
-layout_mode = 2
-text = "DINER ROOM  •  KITCHEN PREVIEW"
+[node name="CoopModal" parent="UILayer/UI" instance=ExtResource("5_coop")]
+visible = false
 
 [node name="CreditsModal" parent="UILayer/UI" instance=ExtResource("4_credits")]
 visible = false
-
-[node name="UISfxPlayer" type="AudioStreamPlayer" parent="."]

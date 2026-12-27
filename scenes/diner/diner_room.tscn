@@ -1,4 +1,4 @@
-[gd_scene load_steps=46 format=3]
+[gd_scene load_steps=47 format=3]
 
 [ext_resource type="Script" path="res://scripts/diner_room.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/floor_kitchen.gltf" id="2_floor"]
@@ -8,57 +8,52 @@
 [ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/wall_orderwindow_decorated.gltf" id="6_wall_ord"]
 [ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/pillar_B.gltf" id="7_pillar"]
 [ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/kitchencounter_innercorner_backsplash.gltf" id="8_cnt_corner"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/kitchencounter_straight_A_backsplash.gltf" id="9_cnt_a"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/kitchencounter_straight_B_backsplash.gltf" id="10_cnt_b"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/kitchencounter_straight_A_decorated.gltf" id="11_cnt_dec"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/kitchencounter_sink_backsplash.gltf" id="12_cnt_sink"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/stove_multi_decorated.gltf" id="13_stove"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/extractorhood.gltf" id="14_hood"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/kitchencabinet.gltf" id="15_cabinet"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/fridge_A_decorated.gltf" id="16_fridge"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/oven.gltf" id="17_oven"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/kitchentable_A_large_decorated.gltf" id="18_island"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/table_round_A_decorated.gltf" id="19_tbl_lg"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/table_round_A_small_decorated.gltf" id="20_tbl_sm"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/chair_A.gltf" id="21_chair_a"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/chair_B.gltf" id="22_chair_b"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/chair_stool.gltf" id="23_stool"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/crate_tomatoes.gltf" id="24_crate_tom"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/crate_lettuce.gltf" id="25_crate_let"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/crate_buns.gltf" id="26_crate_bun"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/cuttingboard.gltf" id="27_board"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/dishrack_plates.gltf" id="28_dishrack"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/food_burger.gltf" id="29_burger"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/pot_A_stew.gltf" id="30_pot_stew"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/plate.gltf" id="31_plate"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/ketchup.gltf" id="32_ketchup"]
-[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/mustard.gltf" id="33_mustard"]
-[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/terrain_low.gltf" id="34_terr_low"]
-[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/terrain_tall.gltf" id="35_terr_tall"]
-[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/rocks_A.gltf" id="36_rocks_a"]
-[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/rocks_B.gltf" id="37_rocks_b"]
-[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/landingpad_small.gltf" id="38_pad"]
-[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/lander_A.gltf" id="39_lander"]
-[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/solarpanel.gltf" id="40_solar"]
-[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/lights.gltf" id="41_beacon"]
-[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/cargo_A_stacked.gltf" id="42_cargo"]
-
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cosmic"]
-sky_top_color = Color(0.0823529, 0.0627451, 0.160784, 1)
-sky_horizon_color = Color(0.243137, 0.145098, 0.258824, 1)
-ground_bottom_color = Color(0.0627451, 0.0470588, 0.0980392, 1)
-ground_horizon_color = Color(0.160784, 0.105882, 0.180392, 1)
-
-[sub_resource type="Sky" id="Sky_cosmic"]
-sky_material = SubResource("ProceduralSkyMaterial_cosmic")
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/kitchencounter_straight_B_backsplash.gltf" id="9_cnt_b"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/kitchencounter_straight_A_decorated.gltf" id="10_cnt_dec"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/stove_multi.gltf" id="11_stove_multi"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/stove_single.gltf" id="12_stove_single"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/extractorhood.gltf" id="13_hood"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/kitchencabinet.gltf" id="14_cabinet"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/fridge_A_decorated.gltf" id="15_fridge"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/kitchentable_A_large.gltf" id="16_island"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/table_round_A_small_decorated.gltf" id="17_tbl_sm"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/chair_A.gltf" id="18_chair_a"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/chair_B.gltf" id="19_chair_b"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/crate.gltf" id="20_crate"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/crate_steak.gltf" id="21_crate_steak"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/crate_buns.gltf" id="22_crate_buns"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/crate_tomatoes.gltf" id="23_crate_tom"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/crate_lettuce.gltf" id="24_crate_let"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/crate_carrots.gltf" id="25_crate_car"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/cuttingboard.gltf" id="26_board"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/dishrack_plates.gltf" id="27_dishrack"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/ketchup.gltf" id="28_ketchup"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/mustard.gltf" id="29_mustard"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/pan_A.gltf" id="30_pan"]
+[ext_resource type="PackedScene" path="res://assets/3d/restaurant/gltf/pot_A_stew.gltf" id="31_pot_stew"]
+[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/terrain_low.gltf" id="32_terr_low"]
+[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/terrain_tall.gltf" id="33_terr_tall"]
+[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/rocks_A.gltf" id="34_rocks_a"]
+[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/rocks_B.gltf" id="35_rocks_b"]
+[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/landingpad_small.gltf" id="36_pad_sm"]
+[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/landingpad_large.gltf" id="37_pad_lg"]
+[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/lander_A.gltf" id="38_lander"]
+[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/solarpanel.gltf" id="39_solar"]
+[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/lights.gltf" id="40_beacon"]
+[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/cargo_A_stacked.gltf" id="41_cargo_a"]
+[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/cargo_B_stacked.gltf" id="42_cargo_b"]
+[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/basemodule_A.gltf" id="43_base_a"]
+[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/structure_tall.gltf" id="44_struct"]
+[ext_resource type="PackedScene" path="res://assets/3d/planet/gltf/spacetruck.gltf" id="45_truck"]
 
 [sub_resource type="Environment" id="Environment_diner"]
-background_mode = 2
-sky = SubResource("Sky_cosmic")
+background_mode = 1
+background_color = Color(0.0431373, 0.0352941, 0.105882, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.760784, 0.654902, 0.72549, 1)
-ambient_light_energy = 0.55
-tonemap_mode = 2
+ambient_light_color = Color(0.145098, 0.109804, 0.254902, 1)
+ambient_light_energy = 0.44
+tonemap_mode = 3
+tonemap_exposure = 0.92
 
 [node name="DinerRoom" type="Node3D"]
 script = ExtResource("1_script")
@@ -67,49 +62,63 @@ script = ExtResource("1_script")
 environment = SubResource("Environment_diner")
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(0.71203, -0.36050, 0.60253, 0, 0.85813, 0.51343, -0.70214, -0.36558, 0.61102, 13, 12.6, 13.4)
+transform = Transform3D(0.76, -0.25, 0.60, 0, 0.92, 0.39, -0.65, -0.29, 0.70, 12.2, 8.2, 15.6)
 current = true
-fov = 38.0
+fov = 40.0
 near = 0.2
-far = 120.0
+far = 160.0
 
 [node name="Lighting" type="Node3D" parent="."]
 
-[node name="WarmKeyLight" type="DirectionalLight3D" parent="Lighting"]
-transform = Transform3D(0.61394, -0.61205, 0.49846, 0, 0.63148, 0.77539, -0.78935, -0.47604, 0.38769, 9, 14, 7)
-light_color = Color(1, 0.890196, 0.745098, 1)
-light_energy = 1.25
+[node name="TwilightKeyLight" type="DirectionalLight3D" parent="Lighting"]
+transform = Transform3D(0.68, -0.52, 0.52, 0, 0.71, 0.71, -0.73, -0.48, 0.48, 8, 13, 8)
+light_color = Color(0.686275, 0.643137, 0.92549, 1)
+light_energy = 0.38
 shadow_enabled = true
 shadow_bias = 0.05
+shadow_opacity = 0.65
 
-[node name="CosmicRimLight" type="DirectionalLight3D" parent="Lighting"]
-transform = Transform3D(-0.70711, 0.34816, -0.61546, 0, 0.87039, 0.49237, 0.70711, 0.34816, -0.61546, -10, 8, -10)
-light_color = Color(0.560784, 0.729412, 1, 1)
-light_energy = 0.38
+[node name="StoveAmberGlow" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 2.55, -4.05)
+light_color = Color(1, 0.635294, 0.258824, 1)
+light_energy = 1.65
+omni_range = 7.6
+omni_attenuation = 1.35
 
-[node name="KitchenWarmGlow" type="OmniLight3D" parent="Lighting"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 2.7, -3.4)
-light_color = Color(1, 0.678431, 0.341176, 1)
-light_energy = 1.75
-omni_range = 9.5
+[node name="IslandWarmGlow" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 2.85, -0.2)
+light_color = Color(1, 0.784314, 0.454902, 1)
+light_energy = 1.4
+omni_range = 8.4
+omni_attenuation = 1.35
 
-[node name="DiningPendantGlow" type="OmniLight3D" parent="Lighting"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 3.0, 2.2)
-light_color = Color(1, 0.8, 0.501961, 1)
+[node name="PassWindowGlow" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 2.55, -4.15)
+light_color = Color(1, 0.72549, 0.356863, 1)
+light_energy = 1.5
+omni_range = 7.5
+omni_attenuation = 1.35
+
+[node name="DiningCornerGlow" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 2.55, 3.55)
+light_color = Color(1, 0.686275, 0.415686, 1)
+light_energy = 1.05
+omni_range = 6.8
+omni_attenuation = 1.4
+
+[node name="WarpPortalGlow" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 1.45, -8.35)
+light_color = Color(0.219608, 0.929412, 0.882353, 1)
+light_energy = 2.05
+omni_range = 10.5
+omni_attenuation = 1.15
+
+[node name="OutpostBeaconGlow" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 2.1, -1.2)
+light_color = Color(0.52549, 0.470588, 1, 1)
 light_energy = 1.35
-omni_range = 8.5
-
-[node name="CosmicBeaconGlow" type="OmniLight3D" parent="Lighting"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 1.3, -8.8)
-light_color = Color(0.239216, 0.870588, 0.788235, 1)
-light_energy = 1.55
-omni_range = 12.0
-
-[node name="WestWindowGlow" type="OmniLight3D" parent="Lighting"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 1.3, -0.2)
-light_color = Color(0.321569, 0.85098, 0.831373, 1)
-light_energy = 1.25
-omni_range = 10.0
+omni_range = 11.0
+omni_attenuation = 1.25
 
 [node name="Architecture" type="Node3D" parent="."]
 
@@ -172,152 +181,194 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 6)
 [node name="Counter_NW_Corner" parent="Kitchen" instance=ExtResource("8_cnt_corner")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.75, 0, -4.75)
 
-[node name="Cabinet_NW" parent="Kitchen" instance=ExtResource("15_cabinet")]
+[node name="Cabinet_NW" parent="Kitchen" instance=ExtResource("14_cabinet")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 0, -5.75)
 
-[node name="Stove_North" parent="Kitchen" instance=ExtResource("13_stove")]
+[node name="Stove_Grill" parent="Kitchen" instance=ExtResource("11_stove_multi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 0, -4.75)
 
-[node name="ExtractorHood" parent="Kitchen" instance=ExtResource("14_hood")]
+[node name="ExtractorHood" parent="Kitchen" instance=ExtResource("13_hood")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 0, -5.75)
 
-[node name="Counter_N_Prep" parent="Kitchen" instance=ExtResource("9_cnt_a")]
+[node name="Stove_Stew" parent="Kitchen" instance=ExtResource("12_stove_single")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0, -4.75)
 
-[node name="Counter_N_Sink" parent="Kitchen" instance=ExtResource("12_cnt_sink")]
+[node name="Counter_Plates" parent="Kitchen" instance=ExtResource("9_cnt_b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0, -4.75)
 
-[node name="Counter_N_Serve" parent="Kitchen" instance=ExtResource("11_cnt_dec")]
+[node name="Counter_Serve" parent="Kitchen" instance=ExtResource("10_cnt_dec")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0, -4.75)
 
-[node name="Crate_Tomatoes" parent="Kitchen" instance=ExtResource("24_crate_tom")]
-transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, 4.95, 0, -4.85)
+[node name="Bin_Trash" parent="Kitchen" instance=ExtResource("20_crate")]
+transform = Transform3D(0.66, 0, 0, 0, 0.72, 0, 0, 0, 0.66, 5.05, 0, -4.75)
 
-[node name="Fridge_West" parent="Kitchen" instance=ExtResource("16_fridge")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.75, 0, -2.75)
+[node name="Crate_Patties" parent="Kitchen" instance=ExtResource("21_crate_steak")]
+transform = Transform3D(0.68, 0, 0, 0, 0.68, 0, 0, 0, 0.68, -4.85, 0, -2.75)
 
-[node name="Counter_W_Dishes" parent="Kitchen" instance=ExtResource("10_cnt_b")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.75, 0, -0.75)
+[node name="Crate_Buns" parent="Kitchen" instance=ExtResource("22_crate_buns")]
+transform = Transform3D(0.68, 0, 0, 0, 0.68, 0, 0, 0, 0.68, -4.85, 0, -1.15)
 
-[node name="Counter_W_Stew" parent="Kitchen" instance=ExtResource("9_cnt_a")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.75, 0, 1.25)
+[node name="Crate_Tomatoes" parent="Kitchen" instance=ExtResource("23_crate_tom")]
+transform = Transform3D(0.68, 0, 0, 0, 0.68, 0, 0, 0, 0.68, -4.85, 0, 0.45)
 
-[node name="Oven_West" parent="Kitchen" instance=ExtResource("17_oven")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.75, 0, 3.25)
+[node name="Crate_Lettuce" parent="Kitchen" instance=ExtResource("24_crate_let")]
+transform = Transform3D(0.68, 0, 0, 0, 0.68, 0, 0, 0, 0.68, -4.85, 0, 2.05)
 
-[node name="Crate_Buns" parent="Kitchen" instance=ExtResource("26_crate_bun")]
-transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 0.62, -4.7, 0, 4.95)
+[node name="Crate_Carrots" parent="Kitchen" instance=ExtResource("25_crate_car")]
+transform = Transform3D(0.68, 0, 0, 0, 0.68, 0, 0, 0, 0.68, -4.85, 0, 3.65)
 
-[node name="Crate_Lettuce" parent="Kitchen" instance=ExtResource("25_crate_let")]
-transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 0.62, -3.25, 0, 5.05)
+[node name="Fridge_SW" parent="Kitchen" instance=ExtResource("15_fridge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.85, 0, 5.15)
 
-[node name="CenterIsland" parent="Kitchen" instance=ExtResource("18_island")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0, -0.4)
+[node name="CenterIsland" parent="Kitchen" instance=ExtResource("16_island")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0, -0.2)
 
 [node name="Props" type="Node3D" parent="Kitchen"]
 
-[node name="CuttingBoard" parent="Kitchen/Props" instance=ExtResource("27_board")]
-transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -1.0, 1.0, -4.65)
+[node name="CuttingBoard_1" parent="Kitchen/Props" instance=ExtResource("26_board")]
+transform = Transform3D(0.82, 0, 0, 0, 0.82, 0, 0, 0, 0.82, -1.1, 1.0, -0.2)
 
-[node name="HeroBurger" parent="Kitchen/Props" instance=ExtResource("29_burger")]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -0.1, 1.0, -4.55)
+[node name="CuttingBoard_2" parent="Kitchen/Props" instance=ExtResource("26_board")]
+transform = Transform3D(0.82, 0, 0, 0, 0.82, 0, 0, 0, 0.82, 0.4, 1.0, -0.2)
 
-[node name="DishRack" parent="Kitchen/Props" instance=ExtResource("28_dishrack")]
-transform = Transform3D(0, 0, 0.85, 0, 0.85, 0, -0.85, 0, 0, -4.7, 1.0, -1.05)
+[node name="DishRack" parent="Kitchen/Props" instance=ExtResource("27_dishrack")]
+transform = Transform3D(0.82, 0, 0, 0, 0.82, 0, 0, 0, 0.82, 1.25, 1.0, -4.8)
 
-[node name="Ketchup" parent="Kitchen/Props" instance=ExtResource("32_ketchup")]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -4.45, 1.0, -0.15)
+[node name="GrillPan_Title" parent="Kitchen/Props" instance=ExtResource("30_pan")]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -2.75, 1.02, -4.6)
 
-[node name="Mustard" parent="Kitchen/Props" instance=ExtResource("33_mustard")]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -4.75, 1.0, -0.05)
+[node name="StewPot_Title" parent="Kitchen/Props" instance=ExtResource("31_pot_stew")]
+transform = Transform3D(0.82, 0, 0, 0, 0.82, 0, 0, 0, 0.82, -0.75, 1.02, -4.65)
 
-[node name="StewPot" parent="Kitchen/Props" instance=ExtResource("30_pot_stew")]
-transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -4.7, 1.0, 1.15)
+[node name="Ketchup" parent="Kitchen/Props" instance=ExtResource("28_ketchup")]
+transform = Transform3D(0.88, 0, 0, 0, 0.88, 0, 0, 0, 0.88, -4.4, 1.0, -4.35)
 
-[node name="ServingPlate" parent="Kitchen/Props" instance=ExtResource("31_plate")]
-transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -4.55, 1.0, 1.9)
+[node name="Mustard" parent="Kitchen/Props" instance=ExtResource("29_mustard")]
+transform = Transform3D(0.88, 0, 0, 0, 0.88, 0, 0, 0, 0.88, -4.75, 1.0, -4.35)
 
 [node name="DiningArea" type="Node3D" parent="."]
 
-[node name="Table_Main" parent="DiningArea" instance=ExtResource("19_tbl_lg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0, 2.3)
+[node name="Table_SE" parent="DiningArea" instance=ExtResource("17_tbl_sm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.45, 0, 3.85)
 
-[node name="Chair_Main_NW" parent="DiningArea" instance=ExtResource("21_chair_a")]
-transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.6, 0, 1.1)
+[node name="Chair_SE_N" parent="DiningArea" instance=ExtResource("18_chair_a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.45, 0, 2.65)
 
-[node name="Chair_Main_NE" parent="DiningArea" instance=ExtResource("21_chair_a")]
-transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, 4.2, 0, 1.1)
+[node name="Chair_SE_W" parent="DiningArea" instance=ExtResource("19_chair_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.3, 0, 3.85)
 
-[node name="Chair_Main_S" parent="DiningArea" instance=ExtResource("22_chair_b")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.9, 0, 3.95)
+[node name="Table_S" parent="DiningArea" instance=ExtResource("17_tbl_sm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0, 4.8)
 
-[node name="Table_Side" parent="DiningArea" instance=ExtResource("20_tbl_sm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, 3.4)
-
-[node name="Chair_Side_W" parent="DiningArea" instance=ExtResource("22_chair_b")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.95, 0, 3.4)
-
-[node name="Chair_Side_E" parent="DiningArea" instance=ExtResource("22_chair_b")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.35, 0, 3.4)
-
-[node name="Stool_1" parent="DiningArea" instance=ExtResource("23_stool")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 0, -0.75)
-
-[node name="Stool_2" parent="DiningArea" instance=ExtResource("23_stool")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 0, 0.25)
+[node name="Chair_S_E" parent="DiningArea" instance=ExtResource("18_chair_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.4, 0, 4.8)
 
 [node name="PlanetBackdrop" type="Node3D" parent="."]
 
-[node name="Terrain_N_Left" parent="PlanetBackdrop" instance=ExtResource("34_terr_low")]
-transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, -4.5, -0.5, -9.5)
+[node name="Terrain_NW" parent="PlanetBackdrop" instance=ExtResource("32_terr_low")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, -9.2, -0.5, -9.2)
 
-[node name="Terrain_N_Center" parent="PlanetBackdrop" instance=ExtResource("34_terr_low")]
-transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0.5, -0.5, -9.5)
+[node name="Terrain_N1" parent="PlanetBackdrop" instance=ExtResource("32_terr_low")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, -4.2, -0.5, -9.2)
 
-[node name="Terrain_N_Right" parent="PlanetBackdrop" instance=ExtResource("34_terr_low")]
-transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 5.5, -0.5, -9.5)
+[node name="Terrain_N2" parent="PlanetBackdrop" instance=ExtResource("32_terr_low")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 0.8, -0.5, -9.2)
 
-[node name="Terrain_N_RidgeL" parent="PlanetBackdrop" instance=ExtResource("35_terr_tall")]
-transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, -5.4, -0.5, -13.2)
+[node name="Terrain_N3" parent="PlanetBackdrop" instance=ExtResource("32_terr_low")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 5.8, -0.5, -9.2)
 
-[node name="Terrain_N_RidgeR" parent="PlanetBackdrop" instance=ExtResource("35_terr_tall")]
-transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 4.8, -0.5, -13.4)
+[node name="Terrain_NE" parent="PlanetBackdrop" instance=ExtResource("32_terr_low")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 10.6, -0.5, -9.2)
 
-[node name="LandingPad" parent="PlanetBackdrop" instance=ExtResource("38_pad")]
-transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0.2, -0.5, -10.0)
+[node name="Terrain_N_Far1" parent="PlanetBackdrop" instance=ExtResource("32_terr_low")]
+transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, -6.5, -0.5, -14.2)
 
-[node name="Lander" parent="PlanetBackdrop" instance=ExtResource("39_lander")]
-transform = Transform3D(1.16913, 0, 0.675, 0, 1.35, 0, -0.675, 0, 1.16913, 0.2, 0.2, -10.0)
+[node name="Terrain_N_Far2" parent="PlanetBackdrop" instance=ExtResource("32_terr_low")]
+transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, -1.0, -0.5, -14.2)
 
-[node name="SolarPanel_N" parent="PlanetBackdrop" instance=ExtResource("40_solar")]
-transform = Transform3D(1.21244, 0, -0.7, 0, 1.4, 0, 0.7, 0, 1.21244, -2.8, -0.5, -9.2)
+[node name="Terrain_N_Far3" parent="PlanetBackdrop" instance=ExtResource("32_terr_low")]
+transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, 4.5, -0.5, -14.2)
 
-[node name="Beacon_N" parent="PlanetBackdrop" instance=ExtResource("41_beacon")]
-transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 2.8, -0.5, -8.8)
+[node name="Terrain_N_RidgeL" parent="PlanetBackdrop" instance=ExtResource("33_terr_tall")]
+transform = Transform3D(2.3, 0, 0, 0, 2.1, 0, 0, 0, 2.3, -9.2, -0.5, -14.2)
 
-[node name="Rocks_N_Left" parent="PlanetBackdrop" instance=ExtResource("36_rocks_a")]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -4.8, -0.5, -8.9)
+[node name="Terrain_N_RidgeR" parent="PlanetBackdrop" instance=ExtResource("33_terr_tall")]
+transform = Transform3D(2.3, 0, 0, 0, 2.2, 0, 0, 0, 2.3, 9.6, -0.5, -13.8)
 
-[node name="Rocks_N_Right" parent="PlanetBackdrop" instance=ExtResource("37_rocks_b")]
-transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 4.6, -0.5, -9.6)
+[node name="Terrain_W1" parent="PlanetBackdrop" instance=ExtResource("32_terr_low")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, -9.2, -0.5, -4.2)
 
-[node name="Terrain_W_North" parent="PlanetBackdrop" instance=ExtResource("34_terr_low")]
-transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, -9.5, -0.5, -4.5)
+[node name="Terrain_W2" parent="PlanetBackdrop" instance=ExtResource("32_terr_low")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, -9.2, -0.5, 0.8)
 
-[node name="Terrain_W_Center" parent="PlanetBackdrop" instance=ExtResource("34_terr_low")]
-transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, -9.5, -0.5, 0.5)
+[node name="Terrain_W3" parent="PlanetBackdrop" instance=ExtResource("32_terr_low")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, -9.2, -0.5, 5.8)
 
-[node name="Terrain_W_South" parent="PlanetBackdrop" instance=ExtResource("34_terr_low")]
-transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, -9.5, -0.5, 5.0)
+[node name="Terrain_W_Far1" parent="PlanetBackdrop" instance=ExtResource("32_terr_low")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, -14.2, -0.5, -4.2)
 
-[node name="Cargo_W" parent="PlanetBackdrop" instance=ExtResource("42_cargo")]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -8.8, -0.5, -2.6)
+[node name="Terrain_W_Far2" parent="PlanetBackdrop" instance=ExtResource("32_terr_low")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, -14.2, -0.5, 0.8)
 
-[node name="Beacon_W" parent="PlanetBackdrop" instance=ExtResource("41_beacon")]
-transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, -8.4, -0.5, -0.2)
+[node name="Terrain_E1" parent="PlanetBackdrop" instance=ExtResource("32_terr_low")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 9.2, -0.5, -4.2)
 
-[node name="Rocks_W" parent="PlanetBackdrop" instance=ExtResource("37_rocks_b")]
-transform = Transform3D(1.45, 0, 0, 0, 1.45, 0, 0, 0, 1.45, -9.6, -0.5, 1.1)
+[node name="Terrain_E2" parent="PlanetBackdrop" instance=ExtResource("32_terr_low")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 9.2, -0.5, 0.8)
 
-[node name="SolarPanel_W" parent="PlanetBackdrop" instance=ExtResource("40_solar")]
-transform = Transform3D(0, 0, 1.35, 0, 1.35, 0, -1.35, 0, 0, -9.2, -0.5, 4.4)
+[node name="Terrain_E3" parent="PlanetBackdrop" instance=ExtResource("32_terr_low")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 9.2, -0.5, 5.8)
+
+[node name="WarpPortalPad" parent="PlanetBackdrop" instance=ExtResource("36_pad_sm")]
+transform = Transform3D(1.35, 0, 0, 0, 1.1, 0, 0, 0, 1.35, 3.8, -0.5, -8.4)
+
+[node name="LanderPad" parent="PlanetBackdrop" instance=ExtResource("37_pad_lg")]
+transform = Transform3D(1.5, 0, 0, 0, 1.4, 0, 0, 0, 1.5, -1.6, -0.5, -11.6)
+
+[node name="Lander" parent="PlanetBackdrop" instance=ExtResource("38_lander")]
+transform = Transform3D(1.21, 0, 0.7, 0, 1.4, 0, -0.7, 0, 1.21, -1.6, 0.2, -11.6)
+
+[node name="BaseModule_NW" parent="PlanetBackdrop" instance=ExtResource("43_base_a")]
+transform = Transform3D(1.55, 0, 0, 0, 1.55, 0, 0, 0, 1.55, -9.2, -0.5, -8.8)
+
+[node name="RelayTower_NE" parent="PlanetBackdrop" instance=ExtResource("44_struct")]
+transform = Transform3D(1.4, 0, 0, 0, 1.45, 0, 0, 0, 1.4, 8.6, -0.5, -8.8)
+
+[node name="SolarPanel_N" parent="PlanetBackdrop" instance=ExtResource("39_solar")]
+transform = Transform3D(1.21, 0, -0.7, 0, 1.4, 0, 0.7, 0, 1.21, -5.0, -0.5, -9.4)
+
+[node name="Beacon_N" parent="PlanetBackdrop" instance=ExtResource("40_beacon")]
+transform = Transform3D(1.45, 0, 0, 0, 1.45, 0, 0, 0, 1.45, 6.2, -0.5, -8.2)
+
+[node name="Rocks_N_Left" parent="PlanetBackdrop" instance=ExtResource("34_rocks_a")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -6.4, -0.5, -12.6)
+
+[node name="Rocks_N_Right" parent="PlanetBackdrop" instance=ExtResource("35_rocks_b")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 6.8, -0.5, -11.8)
+
+[node name="Cargo_W" parent="PlanetBackdrop" instance=ExtResource("41_cargo_a")]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, -8.6, -0.5, -3.6)
+
+[node name="Beacon_W" parent="PlanetBackdrop" instance=ExtResource("40_beacon")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -8.4, -0.5, -0.8)
+
+[node name="SpaceTruck_W" parent="PlanetBackdrop" instance=ExtResource("45_truck")]
+transform = Transform3D(1.5, 0, 1.2, 0, 1.9, 0, -1.2, 0, 1.5, -9.4, -0.35, 2.2)
+
+[node name="SolarPanel_W" parent="PlanetBackdrop" instance=ExtResource("39_solar")]
+transform = Transform3D(0, 0, 1.35, 0, 1.35, 0, -1.35, 0, 0, -9.0, -0.5, 5.4)
+
+[node name="Rocks_W" parent="PlanetBackdrop" instance=ExtResource("35_rocks_b")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -12.6, -0.5, -1.4)
+
+[node name="Cargo_E" parent="PlanetBackdrop" instance=ExtResource("42_cargo_b")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 8.6, -0.5, -3.8)
+
+[node name="Beacon_E" parent="PlanetBackdrop" instance=ExtResource("40_beacon")]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 8.2, -0.5, -0.8)
+
+[node name="SolarPanel_E" parent="PlanetBackdrop" instance=ExtResource("39_solar")]
+transform = Transform3D(0, 0, -1.35, 0, 1.35, 0, 1.35, 0, 0, 8.8, -0.5, 2.6)
+
+[node name="Rocks_E" parent="PlanetBackdrop" instance=ExtResource("34_rocks_a")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 9.8, -0.5, 5.2)
