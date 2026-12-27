@@ -1,0 +1,15 @@
+# Godot 4+ specific ignores
+.godot/
+.import/
+
+# Build & export outputs
+exports/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db
