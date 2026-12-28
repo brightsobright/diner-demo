@@ -7,8 +7,8 @@
 [ext_resource type="PackedScene" path="res://scenes/title/coop_modal.tscn" id="5_coop"]
 
 [sub_resource type="Gradient" id="Gradient_scrim"]
-offsets = PackedFloat32Array(0, 0.34, 0.56)
-colors = PackedColorArray(0.054902, 0.0431373, 0.113725, 0.82, 0.054902, 0.0431373, 0.113725, 0.38, 0.054902, 0.0431373, 0.113725, 0)
+offsets = PackedFloat32Array(0, 0.28, 0.48)
+colors = PackedColorArray(0.0823529, 0.0470588, 0.0431373, 0.78, 0.0823529, 0.0470588, 0.0431373, 0.32, 0.0823529, 0.0470588, 0.0431373, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_scrim"]
 gradient = SubResource("Gradient_scrim")
@@ -61,17 +61,17 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 48
-theme_override_constants/margin_top = 34
-theme_override_constants/margin_right = 44
-theme_override_constants/margin_bottom = 34
+theme_override_constants/margin_left = 42
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 42
+theme_override_constants/margin_bottom = 30
 
 [node name="ContentColumn" type="VBoxContainer" parent="UILayer/UI/TitleOverlay/SafeMargin"]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 20
 
 [node name="LogoBox" type="VBoxContainer" parent="UILayer/UI/TitleOverlay/SafeMargin/ContentColumn"]
 layout_mode = 2
@@ -85,7 +85,7 @@ mouse_filter = 2
 
 [node name="EyebrowLabel" type="Label" parent="UILayer/UI/TitleOverlay/SafeMargin/ContentColumn/LogoBox/EyebrowPill"]
 layout_mode = 2
-text = "INTERGALACTIC COZY DINER"
+text = "OCCULT-COZY HEARTH DINER"
 
 [node name="TitleLine1" type="Label" parent="UILayer/UI/TitleOverlay/SafeMargin/ContentColumn/LogoBox"]
 layout_mode = 2
@@ -98,20 +98,21 @@ text = "BITES"
 [node name="ButtonStack" type="VBoxContainer" parent="UILayer/UI/TitleOverlay/SafeMargin/ContentColumn"]
 layout_mode = 2
 size_flags_horizontal = 0
+mouse_filter = 2
 theme_override_constants/separation = 14
 
 [node name="SoloButton" type="Button" parent="UILayer/UI/TitleOverlay/SafeMargin/ContentColumn/ButtonStack"]
-custom_minimum_size = Vector2(284, 74)
+custom_minimum_size = Vector2(270, 74)
 layout_mode = 2
 text = "SOLO"
 
 [node name="CoopButton" type="Button" parent="UILayer/UI/TitleOverlay/SafeMargin/ContentColumn/ButtonStack"]
-custom_minimum_size = Vector2(284, 68)
+custom_minimum_size = Vector2(270, 68)
 layout_mode = 2
 text = "CO-OP LAN"
 
 [node name="CreditsButton" type="Button" parent="UILayer/UI/TitleOverlay/SafeMargin/ContentColumn/ButtonStack"]
-custom_minimum_size = Vector2(284, 64)
+custom_minimum_size = Vector2(270, 64)
 layout_mode = 2
 text = "CREDITS"
 
@@ -123,12 +124,13 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -310.0
-offset_top = -44.0
+offset_top = -42.0
 offset_right = -24.0
-offset_bottom = -16.0
+offset_bottom = -14.0
 grow_horizontal = 0
 grow_vertical = 0
-text = "v0.4  •  SPRINT 5A KITCHEN"
+mouse_filter = 2
+text = "v0.5  •  2.5D HEARTH"
 horizontal_alignment = 2
 
 [node name="ToastBanner" type="PanelContainer" parent="UILayer/UI"]

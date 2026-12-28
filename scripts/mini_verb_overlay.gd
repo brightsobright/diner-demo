@@ -3,6 +3,7 @@ extends Control
 ## Compact, translucent Cooking Mama-style active mini-verb widget (NEVER fullscreen).
 ## Anchored near the active station / right-thumb zone so players keep full visibility of
 ## the kitchen, fires, teammates, and guests.
+## Uses MOUSE_FILTER_IGNORE so stray taps outside its compact active card NEVER get swallowed.
 ## Supports:
 ##   - "chop"    : Rhythm Chop closing ring (tap ACT or ring near sweet zone; forgiving floor)
 ##   - "skillet" : Hold & Release Sweet-Spot sear gauge (release in golden amber band for Maillard bonus)
@@ -33,13 +34,14 @@ var _flash_text: String = ""
 var _flash_color: Color = Color("FFE26A")
 var _flash_timer: float = 0.0
 var _touch_index: int = -1
+var _mouse_holding: bool = false
 var _bold_font: Font
 var _display_font: Font
 
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	size = Vector2(228.0, 158.0)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	size = Vector2(224.0, 152.0)
 	visible = false
 	_bold_font = load(BOLD_FONT_PATH) as Font
 	_display_font = load(DISPLAY_FONT_PATH) as Font
@@ -81,27 +83,27 @@ func close_overlay() -> void:
 	mode = ""
 	station_id = ""
 	_touch_index = -1
+	_mouse_holding = false
 	visible = false
 
 
 func set_anchor_near(screen_pos: Vector2, viewport_size: Vector2) -> void:
 	if not visible:
 		return
-	# Anchor near the active station, biased slightly toward right thumb & clamped out of top bar / joystick
-	var target := screen_pos + Vector2(-size.x * 0.5, -size.y - 24.0)
-	if target.y < 104.0:
-		target.y = screen_pos.y + 26.0
-	var max_x := maxf(24.0, viewport_size.x - size.x - 18.0)
-	var max_y := maxf(108.0, viewport_size.y - size.y - 230.0)
-	target.x = clampf(target.x, 304.0, max_x)
-	target.y = clampf(target.y, 106.0, max_y)
+	var target: Vector2 = screen_pos + Vector2(-size.x * 0.5, -size.y - 26.0)
+	if target.y < 102.0:
+		target.y = screen_pos.y + 24.0
+	var max_x: float = maxf(24.0, viewport_size.x - size.x - 18.0)
+	var max_y: float = maxf(104.0, viewport_size.y - size.y - 224.0)
+	target.x = clampf(target.x, 260.0, max_x)
+	target.y = clampf(target.y, 102.0, max_y)
 	position = position.lerp(target, 0.35) if position.length() > 1.0 else target
 
 
 func trigger_chop_tap() -> void:
 	if mode != "chop":
 		return
-	var sweet := _beat_t >= CHOP_SWEET_MIN and _beat_t <= CHOP_SWEET_MAX
+	var sweet: bool = _beat_t >= CHOP_SWEET_MIN and _beat_t <= CHOP_SWEET_MAX
 	if sweet:
 		_show_flash("CRISP! ★", UIStyle.LIME)
 		_beat_t = 0.0
@@ -116,7 +118,7 @@ func set_external_sear_hold(holding: bool) -> void:
 		return
 	if is_holding and not holding:
 		is_holding = false
-		var heat := progress
+		var heat: float = progress
 		if heat >= SEAR_SWEET_MIN and heat <= SEAR_SWEET_MAX:
 			_show_flash("MAILLARD ★", Color("FFE26A"))
 		elif heat >= SEAR_PASSABLE_MIN and heat < SEAR_SWEET_MIN:
@@ -145,12 +147,17 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+func _is_point_inside(screen_pt: Vector2) -> bool:
+	var local_pt: Vector2 = get_global_transform_with_canvas().affine_inverse() * screen_pt
+	return Rect2(Vector2.ZERO, size).grow(10.0).has_point(local_pt)
+
+
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if event is InputEventScreenTouch:
-		var ev := event as InputEventScreenTouch
-		var inside := get_global_rect().grow(10.0).has_point(ev.position)
+		var ev: InputEventScreenTouch = event as InputEventScreenTouch
+		var inside: bool = _is_point_inside(ev.position)
 		if ev.pressed and inside:
 			if mode == "chop":
 				trigger_chop_tap()
@@ -161,107 +168,88 @@ func _input(event: InputEvent) -> void:
 			_touch_index = -1
 			if mode == "skillet":
 				set_external_sear_hold(false)
-
-
-func _gui_input(event: InputEvent) -> void:
-	if not visible or _touch_index != -1:
-		return
-	if event is InputEventMouseButton:
-		var mb := event as InputEventMouseButton
+	elif event is InputEventMouseButton and _touch_index == -1:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
-			if mb.pressed:
+			if mb.pressed and _is_point_inside(mb.position):
 				if mode == "chop":
 					trigger_chop_tap()
 				elif mode == "skillet":
+					_mouse_holding = true
 					set_external_sear_hold(true)
-				accept_event()
-			elif mode == "skillet" and is_holding:
-				set_external_sear_hold(false)
-				accept_event()
+			elif not mb.pressed and _mouse_holding:
+				_mouse_holding = false
+				if mode == "skillet":
+					set_external_sear_hold(false)
 
 
 func _draw() -> void:
 	if not visible:
 		return
-	var font := _bold_font if _bold_font != null else ThemeDB.fallback_font
-	var disp := _display_font if _display_font != null else font
+	var font: Font = _bold_font if _bold_font != null else ThemeDB.fallback_font
+	var disp: Font = _display_font if _display_font != null else font
 
-	# Translucent compact card so player still sees kitchen right behind it
-	var card_rect := Rect2(Vector2.ZERO, size)
-	draw_rect(card_rect, Color(0.11, 0.08, 0.17, 0.78), true)
-	var border_col := UIStyle.LIME if mode == "chop" else Color("FFB84D")
-	draw_rect(card_rect, border_col, false, 3.0)
+	var card_rect: Rect2 = Rect2(Vector2.ZERO, size)
+	var border_col: Color = UIStyle.LIME if mode == "chop" else Color("FFB84D")
+	InkDraw.draw_rrect(self, card_rect, 12.0, Color(0.11, 0.07, 0.09, 0.84), border_col, 3.2)
 
-	# Title strip
-	var hdr := "RHYTHM CHOP" if mode == "chop" else "SEAR & RELEASE"
+	var hdr: String = "RHYTHM CHOP" if mode == "chop" else "SEAR & RELEASE"
 	draw_string(disp, Vector2(12.0, 24.0), hdr, HORIZONTAL_ALIGNMENT_LEFT, size.x - 24.0, 18, Color("FFE4A3"))
 	draw_string(font, Vector2(12.0, 40.0), item_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, size.x - 24.0, 12, Color(0.95, 0.90, 0.84, 0.85))
 
 	if mode == "chop":
-		_draw_rhythm_chop(font, disp)
+		_draw_rhythm_chop(font)
 	elif mode == "skillet":
-		_draw_skillet_sear(font, disp)
+		_draw_skillet_sear(font)
 
-	# Quick feedback flash
 	if _flash_timer > 0.0 and not _flash_text.is_empty():
-		var a := clampf(_flash_timer / 0.35, 0.0, 1.0)
-		var col := Color(_flash_color.r, _flash_color.g, _flash_color.b, a)
+		var a: float = clampf(_flash_timer / 0.35, 0.0, 1.0)
+		var col: Color = Color(_flash_color.r, _flash_color.g, _flash_color.b, a)
 		draw_string(disp, Vector2(0.0, size.y - 10.0), _flash_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 19, col)
 
 
-func _draw_rhythm_chop(font: Font, _disp: Font) -> void:
-	var center := Vector2(size.x * 0.5, 92.0)
-	var sweet_r := 26.0
-	var in_sweet := _beat_t >= CHOP_SWEET_MIN and _beat_t <= CHOP_SWEET_MAX
+func _draw_rhythm_chop(font: Font) -> void:
+	var center: Vector2 = Vector2(size.x * 0.5, 90.0)
+	var sweet_r: float = 25.0
+	var in_sweet: bool = _beat_t >= CHOP_SWEET_MIN and _beat_t <= CHOP_SWEET_MAX
 
-	# Target sweet band (golden-lime)
 	draw_circle(center, sweet_r + 6.0, Color(0.72, 0.90, 0.18, 0.24 if in_sweet else 0.12))
 	draw_arc(center, sweet_r, 0.0, TAU, 32, UIStyle.LIME if in_sweet else Color("FFD166"), 5.0, true)
 
-	# Closing rhythm beat ring
-	var cur_r := lerpf(50.0, 12.0, _beat_t)
-	var ring_col := Color("FFF7EB") if not in_sweet else Color("FFE26A")
+	var cur_r: float = lerpf(48.0, 12.0, _beat_t)
+	var ring_col: Color = Color("FFF7EB") if not in_sweet else Color("FFE26A")
 	draw_arc(center, cur_r, 0.0, TAU, 32, ring_col, 4.5, true)
 
-	# Center tap prompt
 	draw_string(font, Vector2(center.x - 36.0, center.y + 5.0), "TAP!", HORIZONTAL_ALIGNMENT_CENTER, 72.0, 15, Color("FFF7EB"))
 
-	# Bottom progress bar
-	var bar_bg := Rect2(16.0, size.y - 26.0, size.x - 32.0, 10.0)
+	var bar_bg: Rect2 = Rect2(16.0, size.y - 24.0, size.x - 32.0, 10.0)
 	draw_rect(bar_bg, Color(0.22, 0.16, 0.24, 0.9), true)
 	draw_rect(Rect2(bar_bg.position, Vector2(bar_bg.size.x * clampf(progress, 0.0, 1.0), bar_bg.size.y)), UIStyle.LIME, true)
 	draw_rect(bar_bg, UIStyle.INK, false, 2.0)
 
 
-func _draw_skillet_sear(font: Font, _disp: Font) -> void:
-	var bar := Rect2(16.0, 68.0, size.x - 32.0, 26.0)
+func _draw_skillet_sear(font: Font) -> void:
+	var bar: Rect2 = Rect2(16.0, 66.0, size.x - 32.0, 26.0)
 	draw_rect(bar, Color(0.20, 0.16, 0.24, 0.92), true)
 
-	# Under/Passable band
-	var pass_x := bar.position.x + bar.size.x * SEAR_PASSABLE_MIN
-	var sweet_x := bar.position.x + bar.size.x * SEAR_SWEET_MIN
-	var hot_x := bar.position.x + bar.size.x * SEAR_SWEET_MAX
+	var pass_x: float = bar.position.x + bar.size.x * SEAR_PASSABLE_MIN
+	var sweet_x: float = bar.position.x + bar.size.x * SEAR_SWEET_MIN
+	var hot_x: float = bar.position.x + bar.size.x * SEAR_SWEET_MAX
 	draw_rect(Rect2(pass_x, bar.position.y, sweet_x - pass_x, bar.size.y), Color(0.95, 0.78, 0.42, 0.48), true)
 
-	# Golden Maillard sweet-spot band
-	var in_sweet := progress >= SEAR_SWEET_MIN and progress <= SEAR_SWEET_MAX
-	var gold_col := Color(1.0, 0.84, 0.22, 0.95 if in_sweet else 0.72)
+	var in_sweet: bool = progress >= SEAR_SWEET_MIN and progress <= SEAR_SWEET_MAX
+	var gold_col: Color = Color(1.0, 0.84, 0.22, 0.95 if in_sweet else 0.72)
 	draw_rect(Rect2(sweet_x, bar.position.y, hot_x - sweet_x, bar.size.y), gold_col, true)
-
-	# Burn danger zone
 	draw_rect(Rect2(hot_x, bar.position.y, bar.position.x + bar.size.x - hot_x, bar.size.y), Color(1.0, 0.30, 0.37, 0.72), true)
 	draw_rect(bar, Color("FFF7EB"), false, 2.0)
 
-	# Live heat needle
-	var nx := bar.position.x + bar.size.x * clampf(progress, 0.0, 1.0)
+	var nx: float = bar.position.x + bar.size.x * clampf(progress, 0.0, 1.0)
 	draw_line(Vector2(nx, bar.position.y - 6.0), Vector2(nx, bar.position.y + bar.size.y + 6.0), Color("FFF7EB"), 4.0)
 	draw_circle(Vector2(nx, bar.position.y - 7.0), 5.0, Color("FFE26A") if in_sweet else Color("FFF7EB"))
 
-	# Star indicator above sweet band
-	var star_x := (sweet_x + hot_x) * 0.5
+	var star_x: float = (sweet_x + hot_x) * 0.5
 	draw_string(font, Vector2(star_x - 24.0, bar.position.y - 10.0), "★ GOLD", HORIZONTAL_ALIGNMENT_CENTER, 48.0, 11, Color("FFE26A"))
 
-	# Hold / Release instruction
-	var prompt := "RELEASE NOW!" if (is_holding and in_sweet) else ("HOLDING — SEARING..." if is_holding else "HOLD ACT / HERE")
-	var pcol := Color("FFE26A") if (is_holding and in_sweet) else Color("FFF7EB")
-	draw_string(font, Vector2(12.0, 122.0), prompt, HORIZONTAL_ALIGNMENT_CENTER, size.x - 24.0, 14, pcol)
+	var prompt: String = "RELEASE NOW!" if (is_holding and in_sweet) else ("HOLDING — SEARING..." if is_holding else "HOLD ACT / HERE")
+	var pcol: Color = Color("FFE26A") if (is_holding and in_sweet) else Color("FFF7EB")
+	draw_string(font, Vector2(12.0, 118.0), prompt, HORIZONTAL_ALIGNMENT_CENTER, size.x - 24.0, 14, pcol)
