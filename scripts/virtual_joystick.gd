@@ -161,19 +161,19 @@ func _draw() -> void:
 	draw_arc(_base_center, OUTER_RADIUS * 0.52, 0.0, TAU, 28, Color(outer_col.r, outer_col.g, outer_col.b, ring_alpha * 0.28), 2.0, true)
 
 	# Cardinal pips — flip into glitchy inward-pointing arrows when Warped Direction is reversed!
-	for dir in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+	for dir: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 		var p: Vector2 = _base_center + dir * (OUTER_RADIUS - 14.0)
 		if _warped_cursed and _warped_flipped:
-			var perp := Vector2(-dir.y, dir.x)
-			var tip := p - dir * 10.0
-			var wing1 := p + dir * 4.0 + perp * 6.0
-			var wing2 := p + dir * 4.0 - perp * 6.0
+			var perp: Vector2 = Vector2(-dir.y, dir.x)
+			var tip: Vector2 = p - dir * 10.0
+			var wing1: Vector2 = p + dir * 4.0 + perp * 6.0
+			var wing2: Vector2 = p + dir * 4.0 - perp * 6.0
 			draw_colored_polygon(PackedVector2Array([tip, wing1, wing2]), pip_col)
 		else:
 			draw_circle(p, 4.0, pip_col)
 
 	# Tactile chunky thumb knob cleanly centered when released
-	var knob_pos := _base_center + _knob_offset
+	var knob_pos: Vector2 = _base_center + _knob_offset
 	draw_circle(knob_pos + Vector2(0.0, 5.0), KNOB_RADIUS, Color(0.16, 0.11, 0.11, 0.72))
 	draw_circle(knob_pos, KNOB_RADIUS, knob_col)
 	draw_arc(knob_pos, KNOB_RADIUS, 0.0, TAU, 32, Color("2A1E1C"), 4.0, true)
