@@ -1,37 +1,31 @@
 # AGENTS.md — BETWEEN BITES
 
-Permanent rules for all future sessions working in this repository.
+Permanent standing rules for every future coding and design task in `brightsobright/diner-demo`.
 
-## Engine & Target
-- Godot 4.8, GDScript only.
-- Renderer: `gl_compatibility` (desktop + mobile). No Forward+, SDFGI, VolumetricFog, or heavy mobile-unfriendly shaders.
-- Target: Android mobile (landscape 1280x720) + PC. Stretch mode `canvas_items`, aspect `expand`.
+## Mandatory Pre-Read
+- ALWAYS read `docs/GDD.md`, `STATE.md`, and `ASSET_MAP.md` BEFORE making changes. Also read `data/credits.json` whenever touching UI or assets.
+- NEVER recursively scan `res://assets/`; use `ASSET_MAP.md` for exact paths.
 
-## Game Tone & Visual Style
-- Whimsical intergalactic chaotic diner ("BETWEEN BITES").
-- Stylized low-poly 3D rooms (`restaurant` / `planet` kits) + animated 2D `Sprite3D` creatures.
-- Warm, tactile, expressive "Occult Cozy Diner" UI — never generic gray Godot defaults.
+## Design Lock (`docs/GDD.md` v1.0)
+- Follow `docs/GDD.md` v1.0 strictly — NEVER silently revert the spatial sketch layout, tone, Cooking Mama mini-verbs, pet-like guides, or Milestone 15 Proof-of-Fun scope.
+- Never delete or break the `CREDITS` modal, `docs/CREDITS.md`, or `data/credits.json`.
 
-## Folder Map
-- `res://assets/` — third-party 3D, sprites, UI, fonts, audio, VFX (see `ASSET_MAP.md`).
-- `res://scenes/title/` — title screen scenes.
-- `res://scenes/kitchen/` — 3D diner kitchen gameplay scenes.
-- `res://scenes/planet/` — 3D planet / exterior scenes.
-- `res://scripts/` — GDScript logic and shared UI helpers (`ui_style.gd`).
-- `res://data/` — themes (`ui_theme.tres`), recipes, and data resources.
+## Git & PR Workflow
+- NEVER push directly to `main` (returns HTTP 403). Always branch off the latest `main` and open a Pull Request.
 
-## Quota & Context Rule
-- ALWAYS read `AGENTS.md`, `ASSET_MAP.md`, and `STATE.md` first.
-- NEVER recursively scan all of `res://assets/`. Use `ASSET_MAP.md` for exact paths.
+## Engine, Godot 4.8 & Android Safety
+- Godot 4.8, GDScript only, target Android mobile (landscape 1280x720, `canvas_items` / `expand`) + PC.
+- Stay strictly `gl_compatibility`-safe — NO Forward+, SDFGI, VolumetricFog, SSAO, SSIL, or `GPUParticles3D`.
+- NEVER touch or delete `assets/ui/kenney/.gdignore`.
+- NEVER flip `import/use_multiple_threads=false` in `project.godot`.
+- NEVER bulk-add, move, or rename files inside `assets/`.
+- Keep `.godot/` and `.nomedia` ignored in `.gitignore`, and keep `*.import` tracked.
+- NEVER name any class `VirtualJoystick` (keep `class_name DinerJoystick` in `scripts/virtual_joystick.gd`) and audit all new `class_name` declarations against Godot 4.8 native classes.
+- For Android APK builds, ensure `INTERNET` permission is enabled so ENet LAN traffic (port 7777) works on phones.
 
-## UI Rule
-- ALWAYS apply `res://data/ui_theme.tres` and reuse helpers/constants in `res://scripts/ui_style.gd` (`UIStyle`).
-- Keep interactive buttons mobile thumb-friendly: minimum `64px` height.
-
-## Scene & Path Rule
-- Keep `.tscn` files minimal, valid Godot 4 `format=3`, omit guessed `uid://` IDs.
-- Put logic in `.gd` scripts, not embedded scene scripts.
-- Match exact `res://` filename casing (Android filesystem is case-sensitive).
+## UI, Scene & Path Rules
+- Apply `res://data/ui_theme.tres` and reuse helpers/constants in `res://scripts/ui_style.gd` (`UIStyle`); keep interactive buttons >= `64px` height.
+- Keep `.tscn` files minimal, valid Godot 4 `format=3`, omit guessed `uid://` IDs, put logic in `.gd` scripts, and match exact `res://` filename casing (Android is case-sensitive).
 
 ## Session End Rule
-- Update `STATE.md` (keep under 8 lines), commit all changes, and push to `main`.
+- Update `STATE.md` concisely (<= 15 lines), commit to your feature branch, push, open a PR, and report exact files changed + the PR URL.

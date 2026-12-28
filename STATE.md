@@ -1,7 +1,6 @@
 # STATE.md
 
-- **Milestone**: v0.3 — Prompt 3 complete (cosmic twilight diner glow-up, single-path Solo + LAN Co-op, playable kitchen vertical slice).
-- **Scenes**: `scenes/diner/diner_room.tscn`, `scenes/title/{title,coop_modal,credits_modal}.tscn`, `scenes/game/game.tscn`.
-- **Scripts**: `scripts/net.gd` (autoload, port 7777), `scripts/{recipes,monster_sprite_db,vfx_helper,audio_manager,chef_actor,customer_actor,kitchen_station,virtual_joystick (DinerJoystick),game_hud,game_controller,coop_modal,title_screen,diner_room}.gd`.
-- **Android safety**: `window/handheld/orientation=4` (sensor landscape), `import/use_multiple_threads=false`, `assets/ui/kenney/.gdignore` intact, `gl_compatibility`-only.
-- **Next step**: Playtest Solo + 2-phone LAN Co-op on Android (Godot 4.8 `VirtualJoystick` collision fixed), tune shift pacing/recipes, and expand orders/planets.
+- **Docs Locked**: `docs/GDD.md` v1.0 and `AGENTS.md` are locked as the single source of truth for design, layout, balance, and Android/Godot 4.8 safety rules.
+- **Current Build**: v0.3 vertical slice (`scenes/diner/diner_room.tscn`, `scenes/title/{title,coop_modal,credits_modal}.tscn`, `scenes/game/game.tscn`, `scripts/net.gd` autoload on port 7777).
+- **Android / Godot 4.8 Safety**: `window/handheld/orientation=4`, `import/use_multiple_threads=false`, `assets/ui/kenney/.gdignore` intact, `gl_compatibility`-only, `class_name DinerJoystick` in `scripts/virtual_joystick.gd`.
+- **Next Code Milestone**: `docs/GDD.md` Section 15 — Proof-of-Fun 2-phone test build (sketch layout with bottom customers / horizontal bar / flanking cooking / top portal, 1 off-camera planet + Heavy Charger, compact Cooking Mama mini-verbs, throwable `ChefBBT` + `J Mini`, 5 Papa Guo barks, and GitHub Actions Android APK with `INTERNET` permission).
