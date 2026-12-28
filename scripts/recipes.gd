@@ -1,9 +1,7 @@
 class_name Recipes
 extends RefCounted
 ## Single source of truth for BETWEEN BITES ingredients, recipes, overlapping starter guest pools,
-## Papa Guo's 5 event barks (GDD Section 1), and verified 3D mesh paths.
-
-const RESTAURANT_GLTF_DIR: String = "res://assets/3d/restaurant/gltf/"
+## and Papa Guo's 5 event barks (GDD Section 1).
 
 const DISH_ASTRO_BURGER: String = "astro_burger"
 const DISH_VEGGIE_BURGER: String = "veggie_burger"
@@ -22,23 +20,6 @@ const ITEM_CARROT_CHOPPED: String = "carrot_chopped"
 const ITEM_BURNT: String = "burnt"
 const ITEM_PET_CHEFBBT: String = "pet_chefbbt"
 const ITEM_PET_J_MINI: String = "pet_j_mini"
-
-const ITEM_MESHES: Dictionary = {
-	ITEM_PLATE: RESTAURANT_GLTF_DIR + "plate.gltf",
-	ITEM_BUN: RESTAURANT_GLTF_DIR + "food_ingredient_bun.gltf",
-	ITEM_PATTY_RAW: RESTAURANT_GLTF_DIR + "food_ingredient_burger_uncooked.gltf",
-	ITEM_PATTY_COOKED: RESTAURANT_GLTF_DIR + "food_ingredient_burger_cooked.gltf",
-	ITEM_LETTUCE_RAW: RESTAURANT_GLTF_DIR + "food_ingredient_lettuce.gltf",
-	ITEM_LETTUCE_CHOPPED: RESTAURANT_GLTF_DIR + "food_ingredient_lettuce_chopped.gltf",
-	ITEM_TOMATO_RAW: RESTAURANT_GLTF_DIR + "food_ingredient_tomato.gltf",
-	ITEM_TOMATO_CHOPPED: RESTAURANT_GLTF_DIR + "food_ingredient_tomato_slices.gltf",
-	ITEM_CARROT_RAW: RESTAURANT_GLTF_DIR + "food_ingredient_carrot.gltf",
-	ITEM_CARROT_CHOPPED: RESTAURANT_GLTF_DIR + "food_ingredient_carrot_chopped.gltf",
-	ITEM_BURNT: RESTAURANT_GLTF_DIR + "food_ingredient_burger_trash.gltf",
-	DISH_ASTRO_BURGER: RESTAURANT_GLTF_DIR + "food_burger.gltf",
-	DISH_VEGGIE_BURGER: RESTAURANT_GLTF_DIR + "food_vegetableburger.gltf",
-	DISH_NEBULA_STEW: RESTAURANT_GLTF_DIR + "food_stew.gltf",
-}
 
 const ITEM_LABELS: Dictionary = {
 	ITEM_PLATE: "Plate",
@@ -128,7 +109,7 @@ static func get_all_dish_ids() -> Array:
 
 
 static func get_recipe(dish_id: String) -> Dictionary:
-	return RECIPE_DATA.get(dish_id, {})
+	return RECIPE_DATA.get(dish_id, {}) as Dictionary
 
 
 static func get_papa_guo_bark(event_key: String) -> String:
@@ -137,9 +118,8 @@ static func get_papa_guo_bark(event_key: String) -> String:
 
 static func pick_overlapping_order(cycle_idx: int) -> Dictionary:
 	var guest_id: String = str(STARTER_GUEST_IDS[cycle_idx % STARTER_GUEST_IDS.size()])
-	var pool: Array = GUEST_DISH_POOLS.get(guest_id, get_all_dish_ids())
-	# Alternate between the 2 dishes in each guest's overlapping pool, with slight shuffle after first 3
-	var dish_idx := (cycle_idx / STARTER_GUEST_IDS.size()) % pool.size()
+	var pool: Array = GUEST_DISH_POOLS.get(guest_id, get_all_dish_ids()) as Array
+	var dish_idx: int = (cycle_idx / STARTER_GUEST_IDS.size()) % pool.size()
 	if cycle_idx >= 3 and randf() < 0.45:
 		dish_idx = randi() % pool.size()
 	return {
@@ -165,7 +145,7 @@ static func get_pet_id_from_item(item_id: String) -> String:
 
 
 static func make_pet_item_dict(pet_id: String) -> Dictionary:
-	var kind := ITEM_PET_CHEFBBT if pet_id == GuidePet.PET_CHEFBBT else ITEM_PET_J_MINI
+	var kind: String = ITEM_PET_CHEFBBT if pet_id == GuidePet.PET_CHEFBBT else ITEM_PET_J_MINI
 	return make_item_dict(kind)
 
 
@@ -183,10 +163,6 @@ static func is_grillable(item_id: String) -> bool:
 
 static func is_stew_ingredient(item_id: String) -> bool:
 	return item_id in STEW_REQUIRED
-
-
-static func get_item_mesh_path(item_id: String) -> String:
-	return str(ITEM_MESHES.get(item_id, ""))
 
 
 static func get_item_label(item_id: String) -> String:
@@ -215,15 +191,16 @@ static func can_add_to_plate(plate_item: Dictionary, ingredient_kind: String) ->
 		return false
 	if not is_plate_ingredient(ingredient_kind):
 		return false
-	var extras: Array = plate_item.get("extras", [])
+	var extras: Array = plate_item.get("extras", []) as Array
 	if ingredient_kind in extras:
 		return false
 	var candidate: Array = extras.duplicate()
 	candidate.append(ingredient_kind)
-	for dish_id in [DISH_ASTRO_BURGER, DISH_VEGGIE_BURGER]:
-		var req: Array = RECIPE_DATA[dish_id]["plate_ingredients"]
-		var all_ok := true
-		for c in candidate:
+	for dish_id: String in [DISH_ASTRO_BURGER, DISH_VEGGIE_BURGER]:
+		var rec: Dictionary = RECIPE_DATA[dish_id] as Dictionary
+		var req: Array = rec["plate_ingredients"] as Array
+		var all_ok: bool = true
+		for c: Variant in candidate:
 			if not (c in req):
 				all_ok = false
 				break
@@ -235,17 +212,19 @@ static func can_add_to_plate(plate_item: Dictionary, ingredient_kind: String) ->
 static func combine_with_plate(plate_item: Dictionary, ingredient_kind: String, ing_grade: String = "clean", ing_maillard: bool = false) -> Dictionary:
 	if not can_add_to_plate(plate_item, ingredient_kind):
 		return {}
-	var extras: Array = plate_item.get("extras", []).duplicate()
+	var orig_extras: Array = plate_item.get("extras", []) as Array
+	var extras: Array = orig_extras.duplicate()
 	extras.append(ingredient_kind)
-	var prev_grade := str(plate_item.get("grade", "clean"))
-	var next_grade := "passable" if (prev_grade == "passable" or ing_grade == "passable") else "clean"
-	var next_maillard := bool(plate_item.get("maillard", false)) or ing_maillard
+	var prev_grade: String = str(plate_item.get("grade", "clean"))
+	var next_grade: String = "passable" if (prev_grade == "passable" or ing_grade == "passable") else "clean"
+	var next_maillard: bool = bool(plate_item.get("maillard", false)) or ing_maillard
 
-	for dish_id in [DISH_ASTRO_BURGER, DISH_VEGGIE_BURGER]:
-		var req: Array = RECIPE_DATA[dish_id]["plate_ingredients"]
+	for dish_id: String in [DISH_ASTRO_BURGER, DISH_VEGGIE_BURGER]:
+		var rec: Dictionary = RECIPE_DATA[dish_id] as Dictionary
+		var req: Array = rec["plate_ingredients"] as Array
 		if extras.size() == req.size():
-			var matches := true
-			for r in req:
+			var matches: bool = true
+			for r: Variant in req:
 				if not (r in extras):
 					matches = false
 					break
@@ -257,16 +236,16 @@ static func combine_with_plate(plate_item: Dictionary, ingredient_kind: String, 
 static func describe_item(item: Dictionary) -> String:
 	if is_empty_item(item):
 		return ""
-	var kind := str(item.get("kind", ""))
+	var kind: String = str(item.get("kind", ""))
 	if kind == ITEM_PLATE:
-		var extras: Array = item.get("extras", [])
+		var extras: Array = item.get("extras", []) as Array
 		if extras.is_empty():
 			return "Plate"
 		var parts: PackedStringArray = PackedStringArray()
-		for e in extras:
+		for e: Variant in extras:
 			parts.append(get_item_label(str(e)))
 		return "Plate (" + " + ".join(parts) + ")"
-	var base := get_item_label(kind)
+	var base: String = get_item_label(kind)
 	if str(item.get("grade", "clean")) == "passable" and (kind == ITEM_PATTY_COOKED or is_dish(kind)):
 		return base + " (Undercooked)"
 	if bool(item.get("maillard", false)) and (kind == ITEM_PATTY_COOKED or is_dish(kind)):

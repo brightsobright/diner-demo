@@ -1,11 +1,11 @@
 extends Node
-## Live Landscape Title Screen controller for BETWEEN BITES.
-## Frames the glowing intergalactic diner on the right two-thirds with stacked
-## SOLO, CO-OP LAN, and CREDITS buttons cleanly in the left third.
+## Live Landscape Title Screen controller for BETWEEN BITES (2.5D Illustrated Hearth).
+## Frames the warm-lit live kitchen hearth across the full screen with floating
+## BETWEEN BITES logo and SOLO, CO-OP LAN, and CREDITS buttons tucked cleanly on the left.
 
 const SEMIBOLD_FONT_PATH: String = "res://assets/fonts/fredoka_semibold.ttf"
 
-@onready var diner_room: Node3D = $DinerRoom
+@onready var diner_room: Node2D = $DinerRoom
 @onready var title_overlay: Control = $UILayer/UI/TitleOverlay
 @onready var logo_box: VBoxContainer = $UILayer/UI/TitleOverlay/SafeMargin/ContentColumn/LogoBox
 @onready var eyebrow_pill: PanelContainer = $UILayer/UI/TitleOverlay/SafeMargin/ContentColumn/LogoBox/EyebrowPill
@@ -28,6 +28,9 @@ var _toast_tween: Tween
 
 
 func _ready() -> void:
+	if diner_room != null and diner_room.has_method("set_gameplay_mode"):
+		diner_room.set_gameplay_mode(false)
+
 	_audio = AudioManager.new()
 	_audio.name = "TitleAudio"
 	add_child(_audio)
@@ -43,7 +46,7 @@ func _ready() -> void:
 	if coop_modal.has_signal("sfx_requested"):
 		coop_modal.sfx_requested.connect(func(key: String) -> void: _audio.play_sfx(key))
 
-	var pending_notice := Net.consume_notice()
+	var pending_notice: String = Net.consume_notice()
 	if not pending_notice.is_empty():
 		show_toast(pending_notice)
 
@@ -52,18 +55,18 @@ func _process(delta: float) -> void:
 	if title_overlay.visible:
 		_float_time += delta
 		logo_box.pivot_offset = logo_box.size * 0.5
-		var pulse := 1.0 + sin(_float_time * 1.6) * 0.014
+		var pulse: float = 1.0 + sin(_float_time * 1.6) * 0.014
 		logo_box.scale = Vector2(pulse, pulse)
 		logo_box.rotation = sin(_float_time * 1.1) * 0.010
 
 
 func _apply_styles() -> void:
-	var semibold := load(SEMIBOLD_FONT_PATH) as Font
+	var semibold: Font = load(SEMIBOLD_FONT_PATH) as Font
 
-	# Eyebrow pill: deep ink with glowing cyan-teal accent border
-	var pill_box := StyleBoxFlat.new()
-	pill_box.bg_color = Color(0.11, 0.08, 0.18, 0.92)
-	pill_box.border_color = Color("3AF2E6")
+	# Eyebrow pill: warm espresso ink with glowing amber-gold accent border
+	var pill_box: StyleBoxFlat = StyleBoxFlat.new()
+	pill_box.bg_color = Color(0.14, 0.08, 0.07, 0.92)
+	pill_box.border_color = Color("FFD166")
 	pill_box.set_border_width_all(2)
 	pill_box.set_corner_radius_all(12)
 	pill_box.content_margin_left = 14.0
@@ -77,20 +80,20 @@ func _apply_styles() -> void:
 		version_badge.add_theme_font_override("font", semibold)
 		toast_label.add_theme_font_override("font", semibold)
 	eyebrow_label.add_theme_font_size_override("font_size", 14)
-	eyebrow_label.add_theme_color_override("font_color", UIStyle.LIME)
+	eyebrow_label.add_theme_color_override("font_color", Color("FFE26A"))
 
 	# Floating two-line display logo
-	UIStyle.style_title_label(title_line_1, 68)
+	UIStyle.style_title_label(title_line_1, 66)
 	title_line_1.add_theme_color_override("font_color", UIStyle.TEXT_LIGHT)
 	title_line_1.add_theme_constant_override("outline_size", 12)
 	title_line_1.add_theme_constant_override("shadow_offset_y", 6)
 
-	UIStyle.style_title_label(title_line_2, 84)
+	UIStyle.style_title_label(title_line_2, 82)
 	title_line_2.add_theme_color_override("font_color", Color("FFE2A8"))
 	title_line_2.add_theme_constant_override("outline_size", 14)
 	title_line_2.add_theme_constant_override("shadow_offset_y", 7)
 
-	# Chunky thumb-friendly mobile pill buttons (64-74px tall)
+	# Chunky thumb-friendly mobile pill buttons (>= 64px tall)
 	UIStyle.style_pill_button(solo_button, UIStyle.AMBER)
 	solo_button.add_theme_font_size_override("font_size", 32)
 	UIStyle.bind_button_bounce(solo_button)
@@ -105,12 +108,12 @@ func _apply_styles() -> void:
 
 	# Corner version badge
 	version_badge.add_theme_font_size_override("font_size", 15)
-	version_badge.add_theme_color_override("font_color", Color(UIStyle.TEXT_LIGHT.r, UIStyle.TEXT_LIGHT.g, UIStyle.TEXT_LIGHT.b, 0.85))
+	version_badge.add_theme_color_override("font_color", Color(UIStyle.TEXT_LIGHT.r, UIStyle.TEXT_LIGHT.g, UIStyle.TEXT_LIGHT.b, 0.88))
 	version_badge.add_theme_color_override("font_outline_color", UIStyle.INK)
 	version_badge.add_theme_constant_override("outline_size", 4)
 
 	# Styled disconnect/error toast banner
-	var toast_box := StyleBoxFlat.new()
+	var toast_box: StyleBoxFlat = StyleBoxFlat.new()
 	toast_box.bg_color = Color("2A1E2E")
 	toast_box.border_color = UIStyle.CHERRY
 	toast_box.set_border_width_all(3)

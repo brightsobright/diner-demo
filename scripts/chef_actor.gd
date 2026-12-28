@@ -1,274 +1,82 @@
 class_name ChefActor
-extends CharacterBody3D
-## Stylized 3D chef avatar with walk bob, squash-and-stretch pops, dash, and held item visuals.
+extends CharacterBody2D
+## Cute expressive 2.5D comic-ink illustrated chef (Y-sorted Node2D).
+## P1 warm terracotta/amber apron, P2 teal/sage apron, floppy toque, big blinking eyes,
+## bobbing walk cycle, squash-and-stretch on grab/drop/dash, smooth snag-free circle collision,
+## soft elliptical contact shadow, Warped Direction stars halo, and prominent carried items.
 
-const MOVE_SPEED: float = 5.4
-const DASH_SPEED: float = 12.2
+const MOVE_SPEED: float = 295.0
+const DASH_SPEED: float = 640.0
 const DASH_DURATION: float = 0.17
 const DASH_COOLDOWN: float = 1.55
+const BOLD_FONT_PATH: String = "res://assets/fonts/fredoka_bold.ttf"
 
 var peer_id: int = 1
 var slot: int = 1
 var is_local: bool = false
 var showcase_mode: bool = false
+var show_coop_badge: bool = false
 
 var held_item: Dictionary = {}
-var facing_yaw: float = 0.0
+var facing_dir: Vector2 = Vector2(0.0, 1.0)
 var is_moving: bool = false
 
 var _dash_timer: float = 0.0
 var _dash_cooldown: float = 0.0
-var _dash_dir: Vector3 = Vector3.FORWARD
+var _dash_dir: Vector2 = Vector2(0.0, 1.0)
 
-var _net_target_pos: Vector3 = Vector3.ZERO
-var _net_target_yaw: float = 0.0
+var _net_target_pos: Vector2 = Vector2.ZERO
+var _net_target_dir: Vector2 = Vector2(0.0, 1.0)
 var _net_is_moving: bool = false
+
 var _walk_phase: float = 0.0
 var _idle_phase: float = 0.0
-
-var _visual_root: Node3D
-var _body_pivot: Node3D
-var _hat_node: Node3D
-var _left_hand: MeshInstance3D
-var _right_hand: MeshInstance3D
-var _left_foot: MeshInstance3D
-var _right_foot: MeshInstance3D
-var _carry_anchor: Node3D
-var _ring_mesh: MeshInstance3D
-var _badge_label: Label3D
-var _curse_halo: Node3D
+var _blink_timer: float = 2.6
+var _blink_dur: float = 0.0
 var _curse_active: bool = false
 var _curse_flipped: bool = false
+var _curse_angle: float = 0.0
+var _squash: Vector2 = Vector2.ONE
 var _pop_tween: Tween
+var _bold_font: Font
 
-static var _gltf_cache: Dictionary = {}
 
-
-func configure(p_peer_id: int, p_slot: int, p_is_local: bool, p_showcase: bool = false) -> void:
+func configure(p_peer_id: int, p_slot: int, p_is_local: bool, p_showcase: bool = false, p_show_badge: bool = false) -> void:
 	peer_id = p_peer_id
 	slot = p_slot
 	is_local = p_is_local
 	showcase_mode = p_showcase
+	show_coop_badge = p_show_badge
 	_idle_phase = float(slot) * 1.9
+	_blink_timer = 1.8 + float(slot) * 0.9
 
 
 func _ready() -> void:
 	collision_layer = 2
 	collision_mask = 1
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	_net_target_pos = global_position
-	_build_collision()
-	_build_visuals()
-	_refresh_held_visual()
+	_bold_font = load(BOLD_FONT_PATH) as Font
+	if not showcase_mode:
+		_build_collision()
+	queue_redraw()
 
 
 func _build_collision() -> void:
-	if showcase_mode:
-		return
-	var col := CollisionShape3D.new()
-	var shape := CylinderShape3D.new()
-	shape.radius = 0.42
-	shape.height = 1.4
+	var col: CollisionShape2D = CollisionShape2D.new()
+	var shape: CircleShape2D = CircleShape2D.new()
+	shape.radius = 20.0
 	col.shape = shape
-	col.position.y = 0.7
+	col.position = Vector2(0.0, -4.0)
 	add_child(col)
 
 
-func _build_visuals() -> void:
-	var is_p1 := (slot == 1)
-	var apron_col := Color("E07A3F") if is_p1 else Color("26A69A")
-	var ring_col := Color("FFB347") if is_p1 else Color("44E5D8")
-	var coat_col := Color("F5EBD8")
-	var skin_col := Color("F7C9A6") if is_p1 else Color("E4B38E")
-	var boot_col := Color("3A2824")
-	var ink_col := Color("2A1E1C")
-
-	# Soft radial contact shadow
-	add_child(VFXHelper.create_contact_shadow(0.64, 0.80))
-
-	# Glowing floor indicator ring (P1 amber / P2 teal)
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.46
-	torus.outer_radius = 0.56
-	torus.rings = 24
-	torus.ring_segments = 10
-	var ring_mat := StandardMaterial3D.new()
-	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ring_mat.albedo_color = Color(ring_col.r, ring_col.g, ring_col.b, 0.82)
-	_ring_mesh = MeshInstance3D.new()
-	_ring_mesh.mesh = torus
-	_ring_mesh.material_override = ring_mat
-	_ring_mesh.scale = Vector3(1.0, 0.25, 1.0)
-	_ring_mesh.position.y = 0.045
-	_ring_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_ring_mesh)
-
-	_visual_root = Node3D.new()
-	_visual_root.name = "VisualRoot"
-	add_child(_visual_root)
-
-	_body_pivot = Node3D.new()
-	_body_pivot.name = "BodyPivot"
-	_visual_root.add_child(_body_pivot)
-
-	var mat_coat := _make_mat(coat_col, 0.68)
-	var mat_apron := _make_mat(apron_col, 0.62)
-	var mat_skin := _make_mat(skin_col, 0.65)
-	var mat_boot := _make_mat(boot_col, 0.72)
-	var mat_eye := _make_mat(ink_col, 0.35)
-	var mat_cheek := _make_mat(Color("F4847A"), 0.7)
-	var mat_hat := _make_mat(Color("FBF4E8"), 0.72)
-
-	# Little boots
-	_left_foot = _make_part(SphereMesh.new(), mat_boot, Vector3(-0.16, 0.12, 0.04), Vector3(0.24, 0.20, 0.32))
-	_right_foot = _make_part(SphereMesh.new(), mat_boot, Vector3(0.16, 0.12, 0.04), Vector3(0.24, 0.20, 0.32))
-	_body_pivot.add_child(_left_foot)
-	_body_pivot.add_child(_right_foot)
-
-	# Chubby chef torso (white coat)
-	var torso_mesh := CapsuleMesh.new()
-	torso_mesh.radius = 0.31
-	torso_mesh.height = 0.82
-	var torso := _make_part(torso_mesh, mat_coat, Vector3(0.0, 0.56, 0.0), Vector3.ONE)
-	_body_pivot.add_child(torso)
-
-	# Colored apron wrapped across front & waist
-	var apron_mesh := CylinderMesh.new()
-	apron_mesh.top_radius = 0.325
-	apron_mesh.bottom_radius = 0.34
-	apron_mesh.height = 0.44
-	var apron := _make_part(apron_mesh, mat_apron, Vector3(0.0, 0.45, 0.02), Vector3(1.0, 1.0, 0.96))
-	_body_pivot.add_child(apron)
-
-	# Apron chest bib
-	var bib_mesh := BoxMesh.new()
-	bib_mesh.size = Vector3(0.32, 0.26, 0.08)
-	var bib := _make_part(bib_mesh, mat_apron, Vector3(0.0, 0.74, 0.29), Vector3.ONE)
-	_body_pivot.add_child(bib)
-
-	# Cozy neckerchief
-	var scarf_mesh := TorusMesh.new()
-	scarf_mesh.inner_radius = 0.14
-	scarf_mesh.outer_radius = 0.25
-	var scarf := _make_part(scarf_mesh, mat_apron, Vector3(0.0, 0.92, 0.0), Vector3(1.0, 0.7, 1.0))
-	_body_pivot.add_child(scarf)
-
-	# Head
-	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.26
-	head_mesh.height = 0.50
-	var head := _make_part(head_mesh, mat_skin, Vector3(0.0, 1.15, 0.0), Vector3.ONE)
-	_body_pivot.add_child(head)
-
-	# Expressive eyes & rosy cheeks (facing +Z)
-	var eye_mesh := SphereMesh.new()
-	eye_mesh.radius = 0.042
-	eye_mesh.height = 0.095
-	_body_pivot.add_child(_make_part(eye_mesh, mat_eye, Vector3(-0.095, 1.17, 0.23), Vector3.ONE))
-	_body_pivot.add_child(_make_part(eye_mesh, mat_eye, Vector3(0.095, 1.17, 0.23), Vector3.ONE))
-
-	var cheek_mesh := SphereMesh.new()
-	cheek_mesh.radius = 0.045
-	cheek_mesh.height = 0.06
-	_body_pivot.add_child(_make_part(cheek_mesh, mat_cheek, Vector3(-0.165, 1.11, 0.20), Vector3(1.1, 0.7, 0.7)))
-	_body_pivot.add_child(_make_part(cheek_mesh, mat_cheek, Vector3(0.165, 1.11, 0.20), Vector3(1.1, 0.7, 0.7)))
-
-	# Tall puffy chef toque hat
-	_hat_node = Node3D.new()
-	_hat_node.position = Vector3(0.0, 1.36, 0.0)
-	_body_pivot.add_child(_hat_node)
-
-	var hat_band := CylinderMesh.new()
-	hat_band.top_radius = 0.23
-	hat_band.bottom_radius = 0.21
-	hat_band.height = 0.18
-	_hat_node.add_child(_make_part(hat_band, mat_hat, Vector3(0.0, 0.08, 0.0), Vector3.ONE))
-
-	var puff := SphereMesh.new()
-	puff.radius = 0.18
-	puff.height = 0.34
-	_hat_node.add_child(_make_part(puff, mat_hat, Vector3(0.0, 0.27, 0.0), Vector3(1.1, 1.0, 1.1)))
-	_hat_node.add_child(_make_part(puff, mat_hat, Vector3(-0.13, 0.23, 0.05), Vector3(0.85, 0.85, 0.85)))
-	_hat_node.add_child(_make_part(puff, mat_hat, Vector3(0.13, 0.23, 0.05), Vector3(0.85, 0.85, 0.85)))
-	_hat_node.add_child(_make_part(puff, mat_hat, Vector3(0.0, 0.24, -0.12), Vector3(0.88, 0.88, 0.88)))
-
-	# Hands
-	var hand_mesh := SphereMesh.new()
-	hand_mesh.radius = 0.11
-	hand_mesh.height = 0.22
-	_left_hand = _make_part(hand_mesh, mat_skin, Vector3(-0.37, 0.70, 0.12), Vector3.ONE)
-	_right_hand = _make_part(hand_mesh, mat_skin, Vector3(0.37, 0.70, 0.12), Vector3.ONE)
-	_body_pivot.add_child(_left_hand)
-	_body_pivot.add_child(_right_hand)
-
-	# Held item carry anchor in front of chef
-	_carry_anchor = Node3D.new()
-	_carry_anchor.name = "CarryAnchor"
-	_carry_anchor.position = Vector3(0.0, 0.78, 0.56)
-	_body_pivot.add_child(_carry_anchor)
-
-	# Floating P1 / P2 badge (hidden in showcase mode)
-	if not showcase_mode:
-		_badge_label = Label3D.new()
-		_badge_label.text = "P1" if is_p1 else "P2"
-		_badge_label.font_size = 40
-		_badge_label.outline_size = 11
-		_badge_label.modulate = ring_col
-		_badge_label.outline_modulate = ink_col
-		_badge_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		_badge_label.no_depth_test = true
-		_badge_label.pixel_size = 0.0080
-		_badge_label.position = Vector3(0.0, 2.25, 0.0)
-		add_child(_badge_label)
-
-	# Spinning magenta/cyan stars halo when Warped Direction curse is active
-	_curse_halo = Node3D.new()
-	_curse_halo.name = "CurseStarsHalo"
-	_curse_halo.position = Vector3(0.0, 1.82, 0.0)
-	_curse_halo.visible = false
-	add_child(_curse_halo)
-
-	var star_mesh := BoxMesh.new()
-	star_mesh.size = Vector3(0.13, 0.13, 0.13)
-	var mag_mat := StandardMaterial3D.new()
-	mag_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mag_mat.albedo_color = Color("FF5CE1")
-	var cyn_mat := StandardMaterial3D.new()
-	cyn_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	cyn_mat.albedo_color = Color("3AF2E6")
-	for i in range(4):
-		var ang := float(i) * PI * 0.5
-		var s_mi := MeshInstance3D.new()
-		s_mi.mesh = star_mesh
-		s_mi.material_override = mag_mat if (i % 2 == 0) else cyn_mat
-		s_mi.position = Vector3(cos(ang) * 0.42, 0.0, sin(ang) * 0.42)
-		s_mi.rotation_degrees = Vector3(45.0, 45.0, 0.0)
-		s_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_curse_halo.add_child(s_mi)
-
-
-func _make_mat(col: Color, roughness: float) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = col
-	m.roughness = roughness
-	return m
-
-
-func _make_part(mesh: Mesh, mat: Material, pos: Vector3, scl: Vector3) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = mat
-	mi.position = pos
-	mi.scale = scl
-	return mi
-
-
-func step_local_movement(delta: float, move_dir_world: Vector3) -> void:
+func step_local_movement(delta: float, move_dir: Vector2) -> void:
 	if _dash_cooldown > 0.0:
 		_dash_cooldown = maxf(0.0, _dash_cooldown - delta)
 
-	var spd := MOVE_SPEED
-	var dir := Vector3(move_dir_world.x, 0.0, move_dir_world.z)
+	var spd: float = MOVE_SPEED
+	var dir: Vector2 = move_dir
 	if dir.length() > 1.0:
 		dir = dir.normalized()
 
@@ -277,29 +85,28 @@ func step_local_movement(delta: float, move_dir_world: Vector3) -> void:
 		dir = _dash_dir
 		spd = DASH_SPEED
 	elif dir.length() > 0.08:
-		facing_yaw = lerp_angle(facing_yaw, atan2(dir.x, dir.z), clampf(delta * 15.0, 0.0, 1.0))
+		facing_dir = facing_dir.lerp(dir.normalized(), clampf(delta * 16.0, 0.0, 1.0)).normalized()
+		if facing_dir.length() < 0.01:
+			facing_dir = dir.normalized()
 
-	velocity = Vector3(dir.x * spd, 0.0, dir.z * spd)
+	velocity = dir * spd
 	move_and_slide()
-	# Keep chef strictly grounded on kitchen floor y=0
-	global_position.y = 0.0
-	is_moving = velocity.length() > 0.25
-	_animate_body(delta, is_moving)
+	is_moving = velocity.length() > 12.0
+	_step_animation(delta, is_moving)
 
 
-func try_dash(move_dir_world: Vector3) -> bool:
+func try_dash(move_dir: Vector2) -> bool:
 	if _dash_cooldown > 0.0 or _dash_timer > 0.0:
 		return false
-	var dir := Vector3(move_dir_world.x, 0.0, move_dir_world.z)
-	if dir.length() > 0.12:
-		_dash_dir = dir.normalized()
-		facing_yaw = atan2(_dash_dir.x, _dash_dir.z)
+	if move_dir.length() > 0.12:
+		_dash_dir = move_dir.normalized()
+		facing_dir = _dash_dir
 	else:
-		_dash_dir = Vector3(sin(facing_yaw), 0.0, cos(facing_yaw)).normalized()
+		_dash_dir = facing_dir.normalized() if facing_dir.length() > 0.05 else Vector2(0.0, 1.0)
 
 	_dash_timer = DASH_DURATION
 	_dash_cooldown = DASH_COOLDOWN
-	play_squash_pop(Vector3(0.84, 1.18, 1.14))
+	play_squash_pop(Vector2(1.22, 0.80))
 	return true
 
 
@@ -309,132 +116,196 @@ func get_dash_cooldown_ratio() -> float:
 	return clampf(_dash_cooldown / DASH_COOLDOWN, 0.0, 1.0)
 
 
-func apply_network_pose(pos: Vector3, yaw: float, moving: bool) -> void:
-	_net_target_pos = Vector3(pos.x, 0.0, pos.z)
-	_net_target_yaw = yaw
+func apply_network_pose(pos: Vector2, dir: Vector2, moving: bool) -> void:
+	_net_target_pos = pos
+	if dir.length() > 0.05:
+		_net_target_dir = dir.normalized()
 	_net_is_moving = moving
 
 
 func set_warped_curse(active: bool, flipped: bool) -> void:
 	_curse_active = active
 	_curse_flipped = flipped
-	if _curse_halo != null:
-		_curse_halo.visible = active
+
+
+func set_held_item(item: Dictionary, play_pop: bool = true) -> void:
+	var prev_key: String = str(held_item)
+	held_item = item.duplicate(true)
+	if str(held_item) != prev_key:
+		if play_pop:
+			play_squash_pop(Vector2(1.18, 0.84))
+		queue_redraw()
+
+
+func play_squash_pop(peak_scale: Vector2 = Vector2(1.18, 0.84)) -> void:
+	if _pop_tween != null and _pop_tween.is_running():
+		_pop_tween.kill()
+	_squash = peak_scale
+	_pop_tween = create_tween()
+	_pop_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_pop_tween.tween_property(self, "_squash", Vector2.ONE, 0.22)
+
+
+func get_carry_world_pos() -> Vector2:
+	var side_x: float = 16.0 if facing_dir.x >= -0.05 else -16.0
+	var bob_y: float = -absf(sin(_walk_phase)) * 5.0 if is_moving else sin(_idle_phase) * 1.5
+	return global_position + Vector2(side_x * 0.55, -52.0 + bob_y)
 
 
 func _process(delta: float) -> void:
-	if _curse_halo != null and _curse_active:
-		_curse_halo.rotation.y += delta * (7.5 if _curse_flipped else 3.6)
-		_curse_halo.position.y = 1.82 + sin(float(Time.get_ticks_msec()) * 0.01) * 0.06
+	if _curse_active:
+		_curse_angle += delta * (7.2 if _curse_flipped else 3.8)
+
+	_blink_timer -= delta
+	if _blink_timer <= 0.0:
+		_blink_dur = 0.13
+		_blink_timer = randf_range(2.4, 4.6)
+	if _blink_dur > 0.0:
+		_blink_dur = maxf(0.0, _blink_dur - delta)
 
 	if showcase_mode:
-		_idle_phase += delta
-		facing_yaw = _net_target_yaw + sin(_idle_phase * 0.75) * 0.28
-		_animate_body(delta, false)
+		_idle_phase += delta * 2.6
+		facing_dir = Vector2(sin(_idle_phase * 0.35) * 0.45, 1.0).normalized()
+		queue_redraw()
 		return
 
 	if not is_local:
 		global_position = global_position.lerp(_net_target_pos, clampf(delta * 14.0, 0.0, 1.0))
-		facing_yaw = lerp_angle(facing_yaw, _net_target_yaw, clampf(delta * 14.0, 0.0, 1.0))
+		facing_dir = facing_dir.lerp(_net_target_dir, clampf(delta * 14.0, 0.0, 1.0)).normalized()
 		is_moving = _net_is_moving
-		_animate_body(delta, is_moving)
-
-
-func _animate_body(delta: float, moving: bool) -> void:
-	if _visual_root == null or _body_pivot == null:
-		return
-	_visual_root.rotation.y = facing_yaw
-	var holding := not Recipes.is_empty_item(held_item)
-
-	if moving:
-		_walk_phase += delta * (18.0 if _dash_timer > 0.0 else 12.5)
-		var bob := absf(sin(_walk_phase)) * 0.11
-		_body_pivot.position.y = bob
-		_body_pivot.rotation.z = sin(_walk_phase) * 0.075
-		_hat_node.rotation.z = -sin(_walk_phase) * 0.11
-		_left_foot.position.z = 0.04 + sin(_walk_phase) * 0.14
-		_right_foot.position.z = 0.04 - sin(_walk_phase) * 0.14
-		if holding:
-			_left_hand.position = Vector3(-0.30, 0.80, 0.36)
-			_right_hand.position = Vector3(0.30, 0.80, 0.36)
-		else:
-			_left_hand.position = Vector3(-0.37, 0.70, 0.12 - sin(_walk_phase) * 0.16)
-			_right_hand.position = Vector3(0.37, 0.70, 0.12 + sin(_walk_phase) * 0.16)
+		_step_animation(delta, is_moving)
 	else:
-		_idle_phase += delta * 2.6
-		_body_pivot.position.y = sin(_idle_phase) * 0.025
-		_body_pivot.rotation.z = lerpf(_body_pivot.rotation.z, 0.0, clampf(delta * 10.0, 0.0, 1.0))
-		_hat_node.rotation.z = sin(_idle_phase * 0.8) * 0.03
-		_left_foot.position.z = lerpf(_left_foot.position.z, 0.04, clampf(delta * 10.0, 0.0, 1.0))
-		_right_foot.position.z = lerpf(_right_foot.position.z, 0.04, clampf(delta * 10.0, 0.0, 1.0))
+		queue_redraw()
+
+
+func _step_animation(delta: float, moving: bool) -> void:
+	if moving:
+		_walk_phase += delta * (18.0 if _dash_timer > 0.0 else 13.0)
+	else:
+		_idle_phase += delta * 2.8
+	queue_redraw()
+
+
+func _draw() -> void:
+	var is_p1: bool = (slot == 1)
+	var apron_col: Color = Color("E07A3F") if is_p1 else Color("26A69A")
+	var apron_dark: Color = Color("B85A26") if is_p1 else Color("1B7E74")
+	var ring_col: Color = Color("FFB347") if is_p1 else Color("44E5D8")
+	var coat_col: Color = Color("FAF1E2")
+	var skin_col: Color = Color("F8CCA8") if is_p1 else Color("E6B48E")
+	var boot_col: Color = Color("3E2922")
+
+	var custom_key: String = "chef_p1" if is_p1 else "chef_p2"
+	var custom_tex: Texture2D = ArtLoader.get_custom_texture(custom_key)
+
+	# 1. Soft dark elliptical contact shadow + subtle floor ring
+	InkDraw.draw_contact_shadow(self, Vector2(0.0, 2.0), 25.0, 11.0, 0.38)
+	if not showcase_mode:
+		InkDraw.draw_ellipse_filled(self, Vector2(0.0, 2.0), 26.0, 11.5, Color(0, 0, 0, 0), Color(ring_col.r, ring_col.g, ring_col.b, 0.65), 2.8)
+
+	var flip_x: float = 1.0 if facing_dir.x >= -0.08 else -1.0
+	var bob_y: float = -absf(sin(_walk_phase)) * 6.0 if is_moving else sin(_idle_phase) * 1.6
+	var tilt: float = sin(_walk_phase) * 0.08 if is_moving else sin(_idle_phase * 0.7) * 0.02
+	var stride: float = sin(_walk_phase) * 7.5 if is_moving else 0.0
+	var holding: bool = not Recipes.is_empty_item(held_item)
+
+	draw_set_transform(Vector2(0.0, bob_y), tilt, _squash)
+
+	if custom_tex != null:
+		var tsize: Vector2 = Vector2(72.0 * flip_x, 86.0)
+		draw_texture_rect(custom_tex, Rect2(Vector2(-36.0 * flip_x, -82.0), tsize), false)
+	else:
+		# Little chunky boots swinging on walk
+		InkDraw.draw_ellipse_filled(self, Vector2(-10.0, -5.0 + stride * 0.55), 8.0, 5.5, boot_col, InkDraw.INK, 3.0)
+		InkDraw.draw_ellipse_filled(self, Vector2(10.0, -5.0 - stride * 0.55), 8.0, 5.5, boot_col, InkDraw.INK, 3.0)
+
+		# Chubby chef coat torso
+		InkDraw.draw_rrect(self, Rect2(-18.0, -40.0, 36.0, 34.0), 14.0, coat_col, InkDraw.INK, 3.6)
+		# Apron lower skirt + chest bib + pocket
+		InkDraw.draw_rrect(self, Rect2(-16.0, -27.0, 32.0, 21.0), 8.0, apron_col, InkDraw.INK, 3.2)
+		InkDraw.draw_rrect(self, Rect2(-10.0, -37.0, 20.0, 14.0), 5.0, apron_col, InkDraw.INK, 2.8)
+		# Apron pocket detail
+		InkDraw.draw_rrect(self, Rect2(-7.0, -19.0, 14.0, 8.0), 3.0, apron_dark, InkDraw.INK, 2.0)
+		# Cozy neckerchief collar
+		InkDraw.draw_ellipse_filled(self, Vector2(0.0, -39.0), 13.0, 5.0, apron_col, InkDraw.INK, 2.8)
+
+		# Big expressive head
+		var head_c: Vector2 = Vector2(0.0, -56.0)
+		InkDraw.draw_ellipse_filled(self, head_c, 20.5, 18.5, skin_col, InkDraw.INK, 3.8)
+		# Warm forehead highlight
+		InkDraw.draw_ellipse_filled(self, head_c + Vector2(-5.0 * flip_x, -8.0), 7.5, 4.0, Color(1.0, 0.96, 0.88, 0.35))
+
+		# Expressive eyes, shine dots & rosy cheeks
+		var look_x: float = clampf(facing_dir.x * 4.5, -4.5, 4.5)
+		var look_y: float = clampf(facing_dir.y * 2.2, -2.5, 2.5)
+		var facing_away: bool = facing_dir.y < -0.65 and not showcase_mode
+		if not facing_away:
+			var eye_l: Vector2 = head_c + Vector2(-7.0 + look_x, 0.5 + look_y)
+			var eye_r: Vector2 = head_c + Vector2(7.0 + look_x, 0.5 + look_y)
+			# Rosy cheeks
+			InkDraw.draw_ellipse_filled(self, eye_l + Vector2(-4.0, 5.5), 4.5, 2.8, Color(Color("F4847A"), 0.72))
+			InkDraw.draw_ellipse_filled(self, eye_r + Vector2(4.0, 5.5), 4.5, 2.8, Color(Color("F4847A"), 0.72))
+			if _blink_dur > 0.0:
+				draw_line(eye_l + Vector2(-3.5, 0.0), eye_l + Vector2(3.5, 0.0), InkDraw.INK, 3.0, true)
+				draw_line(eye_r + Vector2(-3.5, 0.0), eye_r + Vector2(3.5, 0.0), InkDraw.INK, 3.0, true)
+			else:
+				draw_circle(eye_l, 4.0, InkDraw.INK)
+				draw_circle(eye_r, 4.0, InkDraw.INK)
+				draw_circle(eye_l + Vector2(-1.3, -1.4), 1.5, InkDraw.CREAM)
+				draw_circle(eye_r + Vector2(-1.3, -1.4), 1.5, InkDraw.CREAM)
+			# Cheerful mouth
+			var mouth_c: Vector2 = head_c + Vector2(look_x * 0.8, 7.5 + look_y * 0.5)
+			if holding:
+				draw_arc(mouth_c, 3.4, 0.15, PI - 0.15, 10, InkDraw.INK, 2.5, true)
+			else:
+				draw_arc(mouth_c, 4.0, 0.2, PI - 0.2, 10, InkDraw.INK, 2.5, true)
+
+		# Floppy puffy chef toque hat (bobs slightly opposite walk tilt!)
+		var hat_sway: float = -sin(_walk_phase) * 3.0 if is_moving else sin(_idle_phase * 0.9) * 1.4
+		var hat_base: Vector2 = head_c + Vector2(hat_sway * 0.4, -17.0)
+		InkDraw.draw_rrect(self, Rect2(hat_base.x - 16.0, hat_base.y - 6.0, 32.0, 12.0), 4.0, Color("FFFDF8"), InkDraw.INK, 3.4)
+		InkDraw.draw_circle_ink(self, hat_base + Vector2(-11.0 + hat_sway * 0.5, -13.0), 11.5, Color("FFFDF8"), InkDraw.INK, 3.4)
+		InkDraw.draw_circle_ink(self, hat_base + Vector2(11.0 + hat_sway * 0.5, -12.0), 11.0, Color("FFFDF8"), InkDraw.INK, 3.4)
+		InkDraw.draw_circle_ink(self, hat_base + Vector2(hat_sway * 0.7, -19.0), 13.5, Color("FFFDF8"), InkDraw.INK, 3.4)
+		# Interior cream merge so toque puffs feel cohesive & soft
+		draw_circle(hat_base + Vector2(hat_sway * 0.5, -13.0), 12.0, Color("FFFDF8"))
+		# Pleat lines on hat band
+		draw_line(hat_base + Vector2(-6.0, -5.0), hat_base + Vector2(-6.0, 4.0), Color("D7C8B5"), 2.0, true)
+		draw_line(hat_base + Vector2(6.0, -5.0), hat_base + Vector2(6.0, 4.0), Color("D7C8B5"), 2.0, true)
+
+		# Cute little hands
 		if holding:
-			_left_hand.position = _left_hand.position.lerp(Vector3(-0.30, 0.80, 0.36), clampf(delta * 12.0, 0.0, 1.0))
-			_right_hand.position = _right_hand.position.lerp(Vector3(0.30, 0.80, 0.36), clampf(delta * 12.0, 0.0, 1.0))
+			InkDraw.draw_circle_ink(self, Vector2(-18.0, -34.0), 6.2, skin_col, InkDraw.INK, 2.8)
+			InkDraw.draw_circle_ink(self, Vector2(18.0, -34.0), 6.2, skin_col, InkDraw.INK, 2.8)
 		else:
-			_left_hand.position = _left_hand.position.lerp(Vector3(-0.37, 0.70, 0.12), clampf(delta * 12.0, 0.0, 1.0))
-			_right_hand.position = _right_hand.position.lerp(Vector3(0.37, 0.70, 0.12), clampf(delta * 12.0, 0.0, 1.0))
+			InkDraw.draw_circle_ink(self, Vector2(-20.0, -24.0 - stride * 0.5), 6.0, skin_col, InkDraw.INK, 2.8)
+			InkDraw.draw_circle_ink(self, Vector2(20.0, -24.0 + stride * 0.5), 6.0, skin_col, InkDraw.INK, 2.8)
 
+	# Carried food item held prominently in front/above hands (pets render themselves via GuidePet!)
+	if holding and not Recipes.is_pet_item(str(held_item.get("kind", ""))):
+		InkDraw.draw_food_item(self, held_item, Vector2(flip_x * 4.0, -36.0), 1.15)
 
-func set_held_item(item: Dictionary, play_pop: bool = true) -> void:
-	var prev_key := str(held_item)
-	held_item = item.duplicate(true)
-	if str(held_item) != prev_key:
-		_refresh_held_visual()
-		if play_pop:
-			play_squash_pop(Vector3(1.16, 0.86, 1.16))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
+	# Spinning magenta/cyan Warped Direction stars halo above chef head
+	if _curse_active:
+		var halo_c: Vector2 = Vector2(0.0, -96.0 + bob_y)
+		for i: int in range(4):
+			var ang: float = _curse_angle + float(i) * PI * 0.5
+			var sp: Vector2 = halo_c + Vector2(cos(ang) * 24.0, sin(ang) * 8.0)
+			var scol: Color = Color("FF5CE1") if (i % 2 == 0) else Color("3AF2E6")
+			var star_pts: PackedVector2Array = PackedVector2Array([
+				sp + Vector2(0.0, -6.0),
+				sp + Vector2(5.5, 0.0),
+				sp + Vector2(0.0, 6.0),
+				sp + Vector2(-5.5, 0.0),
+			])
+			draw_colored_polygon(star_pts, scol)
+			var sloop: PackedVector2Array = star_pts.duplicate()
+			sloop.append(star_pts[0])
+			draw_polyline(sloop, InkDraw.INK, 2.0, true)
 
-func play_squash_pop(peak_scale: Vector3 = Vector3(1.16, 0.85, 1.16)) -> void:
-	if _visual_root == null:
-		return
-	if _pop_tween != null and _pop_tween.is_running():
-		_pop_tween.kill()
-	_visual_root.scale = peak_scale
-	_pop_tween = create_tween()
-	_pop_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_pop_tween.tween_property(_visual_root, "scale", Vector3.ONE, 0.20)
-
-
-func _refresh_held_visual() -> void:
-	if _carry_anchor == null:
-		return
-	for c in _carry_anchor.get_children():
-		c.queue_free()
-
-	if Recipes.is_empty_item(held_item):
-		return
-
-	var kind := str(held_item.get("kind", ""))
-	if Recipes.is_pet_item(kind):
-		return
-	var mesh_node := _instantiate_item_mesh(kind)
-	if mesh_node != null:
-		mesh_node.scale = Vector3.ONE * 0.72
-		_carry_anchor.add_child(mesh_node)
-
-	# Stack partial ingredients visibly on top of a plate
-	if kind == Recipes.ITEM_PLATE:
-		var extras: Array = held_item.get("extras", [])
-		var y_off := 0.08
-		for extra in extras:
-			var sub := _instantiate_item_mesh(str(extra))
-			if sub != null:
-				sub.scale = Vector3.ONE * 0.62
-				sub.position.y = y_off
-				_carry_anchor.add_child(sub)
-				y_off += 0.11
-
-
-static func _instantiate_item_mesh(item_id: String) -> Node3D:
-	var path := Recipes.get_item_mesh_path(item_id)
-	if path.is_empty():
-		return null
-	if not _gltf_cache.has(path):
-		if ResourceLoader.exists(path):
-			_gltf_cache[path] = load(path)
-		else:
-			_gltf_cache[path] = null
-	var packed := _gltf_cache[path] as PackedScene
-	if packed == null:
-		return null
-	return packed.instantiate() as Node3D
+	# Tiny P1/P2 pip badge ONLY in Co-op so solo stays 100% uncluttered
+	if show_coop_badge and not showcase_mode and _bold_font != null:
+		var badge_txt: String = "P1" if is_p1 else "P2"
+		InkDraw.draw_action_pill(self, Vector2(0.0, -98.0 + bob_y), badge_txt, apron_col, _bold_font)

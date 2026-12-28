@@ -1,9 +1,10 @@
 class_name GameHUD
 extends CanvasLayer
-## Touch-first landscape HUD for BETWEEN BITES (Sprint 5A):
+## Touch-first landscape HUD for BETWEEN BITES (2.5D Illustrated Pivot):
 ## Tappable focusable Order Tickets with ChefBBT stamp badges, Reputation Stars,
 ## compact ? recipe-strip toggle, Papa Guo comic bark toasts, compact Cooking Mama mini-verb overlay,
-## multi-touch DinerJoystick + ACT (tap & hold/release) + THROW + DASH + prototype TEST CURSE button.
+## multi-touch DinerJoystick + ACT (tap & hold/release) + THROW + DASH + compact TEST CURSE button.
+## ALL non-interactive wrappers/pills strictly use MOUSE_FILTER_IGNORE so touch taps never get swallowed.
 
 signal interact_pressed
 signal interact_released
@@ -71,7 +72,7 @@ var _display_font: Font
 
 # Projected world overlays refreshed every frame by GameController
 var _station_rings: Array = []    # [{pos: Vector2, progress: float, phase: String, tag: String}]
-var _customer_bubbles: Array = [] # [{pos: Vector2, dish_short: String, accent: Color, ratio: float, stamped: bool}]
+var _customer_bubbles: Array = [] # [{pos: Vector2, dish_id: String, dish_short: String, accent: Color, ratio: float, stamped: bool}]
 var _popups: Array = []           # [{pos: Vector2, text: String, color: Color, age: float, duration: float}]
 
 var _interact_touch_idx: int = -1
@@ -95,7 +96,7 @@ func _ready() -> void:
 	_root.name = "HUDRoot"
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var theme_res := load(THEME_PATH) as Theme
+	var theme_res: Theme = load(THEME_PATH) as Theme
 	if theme_res != null:
 		_root.theme = theme_res
 	add_child(_root)
@@ -113,14 +114,22 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if not _popups.is_empty():
-		for i in range(_popups.size() - 1, -1, -1):
-			var p: Dictionary = _popups[i]
+		for i: int in range(_popups.size() - 1, -1, -1):
+			var p: Dictionary = _popups[i] as Dictionary
 			p["age"] = float(p["age"]) + delta
-			p["pos"] = (p["pos"] as Vector2) + Vector2(0.0, -52.0 * delta)
+			var cur_pos: Vector2 = p["pos"] as Vector2
+			p["pos"] = cur_pos + Vector2(0.0, -52.0 * delta)
 			if float(p["age"]) >= float(p["duration"]):
 				_popups.remove_at(i)
 	if _world_overlay != null:
 		_world_overlay.queue_redraw()
+
+
+func _touch_hits_control(ctrl: Control, touch_pos: Vector2, grow_px: float) -> bool:
+	if ctrl == null or not ctrl.visible:
+		return false
+	var local_pt: Vector2 = ctrl.get_global_transform_with_canvas().affine_inverse() * touch_pos
+	return Rect2(Vector2.ZERO, ctrl.size).grow(grow_px).has_point(local_pt)
 
 
 func _input(event: InputEvent) -> void:
@@ -129,8 +138,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if _pause_overlay.visible or _summary_overlay.visible:
 		return
-	var ev := event as InputEventScreenTouch
-	var now_ms := Time.get_ticks_msec()
+	var ev: InputEventScreenTouch = event as InputEventScreenTouch
+	var now_ms: int = Time.get_ticks_msec()
 
 	if not ev.pressed:
 		if ev.index == _interact_touch_idx:
@@ -139,24 +148,21 @@ func _input(event: InputEvent) -> void:
 			interact_released.emit()
 		return
 
-	if _interact_btn != null and _interact_btn.visible and not _interact_btn.disabled:
-		if _interact_btn.get_global_rect().grow(12.0).has_point(ev.position):
-			_interact_touch_idx = ev.index
-			_last_touch_interact_ms = now_ms
-			_pulse_control(_interact_btn)
-			interact_pressed.emit()
-			return
-	if _throw_btn != null and _throw_btn.visible and not _throw_btn.disabled:
-		if _throw_btn.get_global_rect().grow(10.0).has_point(ev.position):
-			_last_touch_throw_ms = now_ms
-			_pulse_control(_throw_btn)
-			throw_pressed.emit()
-			return
-	if _dash_btn != null and _dash_btn.visible and not _dash_btn.disabled:
-		if _dash_btn.get_global_rect().grow(10.0).has_point(ev.position):
-			_last_touch_dash_ms = now_ms
-			_pulse_control(_dash_btn)
-			dash_pressed.emit()
+	if _interact_btn != null and not _interact_btn.disabled and _touch_hits_control(_interact_btn, ev.position, 14.0):
+		_interact_touch_idx = ev.index
+		_last_touch_interact_ms = now_ms
+		_pulse_control(_interact_btn)
+		interact_pressed.emit()
+		return
+	if _throw_btn != null and not _throw_btn.disabled and _touch_hits_control(_throw_btn, ev.position, 10.0):
+		_last_touch_throw_ms = now_ms
+		_pulse_control(_throw_btn)
+		throw_pressed.emit()
+		return
+	if _dash_btn != null and not _dash_btn.disabled and _touch_hits_control(_dash_btn, ev.position, 10.0):
+		_last_touch_dash_ms = now_ms
+		_pulse_control(_dash_btn)
+		dash_pressed.emit()
 
 
 func _build_world_overlay() -> void:
@@ -169,15 +175,15 @@ func _build_world_overlay() -> void:
 
 
 func _build_top_bar() -> void:
-	var margin := MarginContainer.new()
+	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_theme_constant_override("margin_left", 16)
-	margin.add_theme_constant_override("margin_top", 12)
-	margin.add_theme_constant_override("margin_right", 16)
+	margin.add_theme_constant_override("margin_left", 14)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_right", 14)
 	_root.add_child(margin)
 
-	var top_row := HBoxContainer.new()
+	var top_row: HBoxContainer = HBoxContainer.new()
 	top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_row.add_theme_constant_override("separation", 10)
 	margin.add_child(top_row)
@@ -190,7 +196,7 @@ func _build_top_bar() -> void:
 	top_row.add_child(_tickets_row)
 
 	# Right: reputation stars + streak + coins + timer + utility buttons
-	var right_row := HBoxContainer.new()
+	var right_row: HBoxContainer = HBoxContainer.new()
 	right_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	right_row.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	right_row.add_theme_constant_override("separation", 8)
@@ -198,26 +204,26 @@ func _build_top_bar() -> void:
 
 	_combo_pill = _make_hud_pill(Color("FF66B3"), UIStyle.INK)
 	_combo_pill.visible = false
-	_combo_label = _make_hud_label("x2", 20, UIStyle.TEXT_LIGHT, true)
+	_combo_label = _make_hud_label("x2", 19, UIStyle.TEXT_LIGHT, true)
 	_combo_pill.add_child(_combo_label)
 	right_row.add_child(_combo_pill)
 
 	_stars_pill = _make_hud_pill(Color("2A1E2E"), Color("FFD166"))
-	_stars_label = _make_hud_label("★★★★★", 19, Color("FFD166"), false)
+	_stars_label = _make_hud_label("★★★★★", 18, Color("FFD166"), false)
 	_stars_pill.add_child(_stars_label)
 	right_row.add_child(_stars_pill)
 
 	_coins_pill = _make_hud_pill(Color("2A1E2E"), UIStyle.AMBER)
-	_coins_label = _make_hud_label("$0", 23, Color("FFE26A"), true)
+	_coins_label = _make_hud_label("$0", 22, Color("FFE26A"), true)
 	_coins_pill.add_child(_coins_label)
 	right_row.add_child(_coins_pill)
 
 	_timer_pill = _make_hud_pill(UIStyle.PARCHMENT, UIStyle.INK)
-	_timer_label = _make_hud_label("4:00", 24, UIStyle.INK, true)
+	_timer_label = _make_hud_label("4:00", 23, UIStyle.INK, true)
 	_timer_pill.add_child(_timer_label)
 	right_row.add_child(_timer_pill)
 
-	# Compact ? Recipe-Strip toggle button (64px min height)
+	# Compact ? Recipe-Strip toggle button (>= 64px height)
 	_recipe_help_btn = Button.new()
 	_recipe_help_btn.text = "?"
 	_recipe_help_btn.custom_minimum_size = Vector2(64, 64)
@@ -238,7 +244,7 @@ func _build_top_bar() -> void:
 
 	_menu_button = Button.new()
 	_menu_button.text = "MENU"
-	_menu_button.custom_minimum_size = Vector2(88, 64)
+	_menu_button.custom_minimum_size = Vector2(86, 64)
 	UIStyle.style_pill_button(_menu_button, UIStyle.TEAL)
 	_menu_button.add_theme_font_size_override("font_size", 18)
 	UIStyle.bind_button_bounce(_menu_button)
@@ -247,34 +253,33 @@ func _build_top_bar() -> void:
 
 
 func _build_recipe_strip() -> void:
-	# Compact non-blocking translucent recipe icon-chain strip toggled by "?"
-	_recipe_strip = _make_hud_pill(Color(0.11, 0.08, 0.18, 0.90), Color("FFE2A8"))
+	_recipe_strip = _make_hud_pill(Color(0.11, 0.08, 0.16, 0.92), Color("FFE2A8"))
 	_recipe_strip.anchor_left = 1.0
 	_recipe_strip.anchor_top = 0.0
 	_recipe_strip.anchor_right = 1.0
 	_recipe_strip.anchor_bottom = 0.0
 	_recipe_strip.offset_left = -520.0
-	_recipe_strip.offset_top = 86.0
+	_recipe_strip.offset_top = 84.0
 	_recipe_strip.offset_right = -16.0
-	_recipe_strip.offset_bottom = 228.0
+	_recipe_strip.offset_bottom = 224.0
 	_recipe_strip.visible = false
 	_recipe_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_recipe_strip)
 
-	var vbox := VBoxContainer.new()
+	var vbox: VBoxContainer = VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 5)
 	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_recipe_strip.add_child(vbox)
 
-	var hdr := _make_hud_label("QUICK RECIPES  •  STAMP PASS WITH ChefBBT FOR CLEAN ★", 13, Color("FFE26A"), false)
+	var hdr: Label = _make_hud_label("QUICK RECIPES  •  STAMP PASS WITH ChefBBT FOR CLEAN ★", 13, Color("FFE26A"), false)
 	vbox.add_child(hdr)
 
-	for dish_id in Recipes.get_all_dish_ids():
-		var rec := Recipes.get_recipe(str(dish_id))
-		var line := _make_hud_label("• %s:  %s" % [str(rec.get("short", "")), str(rec.get("chain", ""))], 13, UIStyle.TEXT_LIGHT, false)
+	for dish_id: Variant in Recipes.get_all_dish_ids():
+		var rec: Dictionary = Recipes.get_recipe(str(dish_id))
+		var line: Label = _make_hud_label("• %s:  %s" % [str(rec.get("short", "")), str(rec.get("chain", ""))], 13, UIStyle.TEXT_LIGHT, false)
 		vbox.add_child(line)
 
-	var pet_tip := _make_hud_label("• PETS:  ChefBBT = Stamp Pass / THROW on pan (5s lid-slam)   |   J Mini = Extinguish fire / Cure Curse", 12, Color("7AF9FF"), false)
+	var pet_tip: Label = _make_hud_label("• PETS:  ChefBBT = Stamp Pass / THROW on pan (5s lid-slam)   |   J Mini = Extinguish fire / Cure Curse", 12, Color("7AF9FF"), false)
 	vbox.add_child(pet_tip)
 
 
@@ -284,20 +289,20 @@ func _toggle_recipe_strip() -> void:
 
 
 func _build_touch_controls() -> void:
-	# Left thumb virtual joystick zone
+	# Left thumb virtual joystick zone (compact bottom-left corner so left baskets stay 100% clear)
 	joystick = DinerJoystick.new()
 	joystick.name = "DinerJoystick"
 	joystick.anchor_left = 0.0
 	joystick.anchor_top = 1.0
 	joystick.anchor_right = 0.0
 	joystick.anchor_bottom = 1.0
-	joystick.offset_left = 16.0
-	joystick.offset_top = -238.0
-	joystick.offset_right = 286.0
-	joystick.offset_bottom = -14.0
+	joystick.offset_left = 12.0
+	joystick.offset_top = -212.0
+	joystick.offset_right = 216.0
+	joystick.offset_bottom = -10.0
 	_root.add_child(joystick)
 
-	# Prototype TEST CURSE button tucked neatly above left joystick (64px tall)
+	# Compact TEST CURSE button tucked neatly on left edge above joystick (>= 64px height)
 	_test_curse_btn = Button.new()
 	_test_curse_btn.name = "TestCurseButton"
 	_test_curse_btn.text = "TEST CURSE"
@@ -305,51 +310,52 @@ func _build_touch_controls() -> void:
 	_test_curse_btn.anchor_top = 1.0
 	_test_curse_btn.anchor_right = 0.0
 	_test_curse_btn.anchor_bottom = 1.0
-	_test_curse_btn.offset_left = 18.0
-	_test_curse_btn.offset_top = -310.0
-	_test_curse_btn.offset_right = 178.0
-	_test_curse_btn.offset_bottom = -246.0
-	_test_curse_btn.custom_minimum_size = Vector2(160, 64)
+	_test_curse_btn.offset_left = 14.0
+	_test_curse_btn.offset_top = -284.0
+	_test_curse_btn.offset_right = 158.0
+	_test_curse_btn.offset_bottom = -220.0
+	_test_curse_btn.custom_minimum_size = Vector2(144, 64)
 	UIStyle.style_pill_button(_test_curse_btn, Color("8B3A9C"))
-	_test_curse_btn.add_theme_font_size_override("font_size", 17)
+	_test_curse_btn.add_theme_font_size_override("font_size", 16)
 	UIStyle.bind_button_bounce(_test_curse_btn)
 	_test_curse_btn.pressed.connect(func() -> void: test_curse_pressed.emit())
 	_root.add_child(_test_curse_btn)
 
 	# Right thumb controls container (ACT + THROW + DASH)
-	var right_pad := Control.new()
+	var right_pad: Control = Control.new()
 	right_pad.name = "RightThumbPad"
 	right_pad.anchor_left = 1.0
 	right_pad.anchor_top = 1.0
 	right_pad.anchor_right = 1.0
 	right_pad.anchor_bottom = 1.0
-	right_pad.offset_left = -334.0
-	right_pad.offset_top = -256.0
-	right_pad.offset_right = -16.0
-	right_pad.offset_bottom = -14.0
+	right_pad.offset_left = -296.0
+	right_pad.offset_top = -246.0
+	right_pad.offset_right = -14.0
+	right_pad.offset_bottom = -12.0
 	right_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(right_pad)
 
-	_held_pill = _make_hud_pill(Color(0.14, 0.10, 0.20, 0.92), Color("FFE2A8"))
+	_held_pill = _make_hud_pill(Color(0.14, 0.10, 0.18, 0.92), Color("FFE2A8"))
 	_held_pill.anchor_left = 0.0
 	_held_pill.anchor_right = 1.0
 	_held_pill.offset_top = 0.0
-	_held_pill.offset_bottom = 42.0
+	_held_pill.offset_bottom = 40.0
 	_held_pill.visible = false
-	_held_label = _make_hud_label("", 16, UIStyle.TEXT_LIGHT, false)
+	_held_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_held_label = _make_hud_label("", 15, UIStyle.TEXT_LIGHT, false)
 	_held_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_held_pill.add_child(_held_label)
 	right_pad.add_child(_held_pill)
 
-	# Chunky THROW button (tucked neatly above DASH beside ACT; >= 64px height!)
+	# Chunky THROW button (>= 64px height)
 	_throw_btn = Button.new()
 	_throw_btn.name = "ThrowButton"
 	_throw_btn.text = "THROW"
-	_throw_btn.position = Vector2(44.0, 56.0)
-	_throw_btn.size = Vector2(114.0, 74.0)
-	_throw_btn.custom_minimum_size = Vector2(114.0, 74.0)
+	_throw_btn.position = Vector2(12.0, 52.0)
+	_throw_btn.size = Vector2(114.0, 72.0)
+	_throw_btn.custom_minimum_size = Vector2(114.0, 72.0)
 	UIStyle.style_pill_button(_throw_btn, Color("6B5E5A"))
-	_throw_btn.add_theme_font_size_override("font_size", 20)
+	_throw_btn.add_theme_font_size_override("font_size", 19)
 	UIStyle.bind_button_bounce(_throw_btn)
 	_throw_btn.disabled = true
 	_throw_btn.pressed.connect(func() -> void:
@@ -362,12 +368,12 @@ func _build_touch_controls() -> void:
 	_dash_btn = Button.new()
 	_dash_btn.name = "DashButton"
 	_dash_btn.text = "DASH"
-	_dash_btn.position = Vector2(44.0, 144.0)
-	_dash_btn.size = Vector2(114.0, 82.0)
-	_dash_btn.custom_minimum_size = Vector2(114.0, 82.0)
+	_dash_btn.position = Vector2(12.0, 138.0)
+	_dash_btn.size = Vector2(114.0, 80.0)
+	_dash_btn.custom_minimum_size = Vector2(114.0, 80.0)
 	_dash_btn.clip_contents = true
 	UIStyle.style_pill_button(_dash_btn, UIStyle.TEAL)
-	_dash_btn.add_theme_font_size_override("font_size", 21)
+	_dash_btn.add_theme_font_size_override("font_size", 20)
 	UIStyle.bind_button_bounce(_dash_btn)
 	_dash_btn.pressed.connect(func() -> void:
 		if Time.get_ticks_msec() - _last_touch_dash_ms > 180:
@@ -386,9 +392,9 @@ func _build_touch_controls() -> void:
 	_interact_btn = Button.new()
 	_interact_btn.name = "ActButton"
 	_interact_btn.text = "ACT"
-	_interact_btn.position = Vector2(170.0, 92.0)
-	_interact_btn.size = Vector2(142.0, 134.0)
-	_interact_btn.custom_minimum_size = Vector2(142.0, 134.0)
+	_interact_btn.position = Vector2(138.0, 86.0)
+	_interact_btn.size = Vector2(140.0, 132.0)
+	_interact_btn.custom_minimum_size = Vector2(140.0, 132.0)
 	UIStyle.style_pill_button(_interact_btn, UIStyle.AMBER)
 	_interact_btn.add_theme_font_size_override("font_size", 26)
 	UIStyle.bind_button_bounce(_interact_btn)
@@ -405,18 +411,19 @@ func _build_touch_controls() -> void:
 	# Desktop keyboard hint at bottom-center
 	_hint_label = Label.new()
 	_hint_label.text = "WASD: Move  •  E/Space: Act/Hold Sear  •  Q/F: Throw Pet  •  Shift: Dash  •  Tap Ticket: Focus"
+	_hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hint_label.anchor_left = 0.5
 	_hint_label.anchor_top = 1.0
 	_hint_label.anchor_right = 0.5
 	_hint_label.anchor_bottom = 1.0
 	_hint_label.offset_left = -350.0
-	_hint_label.offset_top = -32.0
+	_hint_label.offset_top = -26.0
 	_hint_label.offset_right = 350.0
-	_hint_label.offset_bottom = -8.0
+	_hint_label.offset_bottom = -4.0
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if _semibold_font != null:
 		_hint_label.add_theme_font_override("font", _semibold_font)
-	_hint_label.add_theme_font_size_override("font_size", 13)
+	_hint_label.add_theme_font_size_override("font_size", 12)
 	_hint_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.90, 0.72))
 	_hint_label.add_theme_color_override("font_outline_color", UIStyle.INK)
 	_hint_label.add_theme_constant_override("outline_size", 4)
@@ -431,26 +438,25 @@ func _build_mini_verb_overlay() -> void:
 
 
 func _build_papa_guo_bark_banner() -> void:
-	# Snappy comic-toast speech bubble for Papa Guo's 5 event barks
 	_bark_banner = _make_hud_pill(UIStyle.PARCHMENT, UIStyle.INK)
 	_bark_banner.anchor_left = 0.5
 	_bark_banner.anchor_top = 0.0
 	_bark_banner.anchor_right = 0.5
 	_bark_banner.anchor_bottom = 0.0
 	_bark_banner.offset_left = -290.0
-	_bark_banner.offset_top = 96.0
+	_bark_banner.offset_top = 92.0
 	_bark_banner.offset_right = 290.0
-	_bark_banner.offset_bottom = 160.0
+	_bark_banner.offset_bottom = 156.0
 	_bark_banner.visible = false
 	_bark_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_bark_banner)
 
-	var hbox := HBoxContainer.new()
+	var hbox: HBoxContainer = HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 10)
 	hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bark_banner.add_child(hbox)
 
-	var badge := _make_mini_chip("PAPA GUO", UIStyle.AMBER, UIStyle.TEXT_LIGHT)
+	var badge: PanelContainer = _make_mini_chip("PAPA GUO", UIStyle.AMBER, UIStyle.TEXT_LIGHT)
 	hbox.add_child(badge)
 
 	_bark_speaker_label = badge.get_child(0) as Label
@@ -465,9 +471,9 @@ func _build_toast_banner() -> void:
 	_toast_banner.anchor_left = 0.5
 	_toast_banner.anchor_right = 0.5
 	_toast_banner.offset_left = -260.0
-	_toast_banner.offset_top = 166.0
+	_toast_banner.offset_top = 162.0
 	_toast_banner.offset_right = 260.0
-	_toast_banner.offset_bottom = 216.0
+	_toast_banner.offset_bottom = 212.0
 	_toast_banner.visible = false
 	_toast_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast_label = _make_hud_label("", 16, UIStyle.TEXT_LIGHT, false)
@@ -483,24 +489,24 @@ func _build_pause_overlay() -> void:
 	_pause_overlay.visible = false
 	_root.add_child(_pause_overlay)
 
-	var dim := ColorRect.new()
+	var dim: ColorRect = ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color(0.07, 0.05, 0.12, 0.72)
 	_pause_overlay.add_child(dim)
 
-	var center := CenterContainer.new()
+	var center: CenterContainer = CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_pause_overlay.add_child(center)
 
-	var card := PanelContainer.new()
+	var card: PanelContainer = PanelContainer.new()
 	card.custom_minimum_size = Vector2(440, 0)
 	center.add_child(card)
 
-	var vbox := VBoxContainer.new()
+	var vbox: VBoxContainer = VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 16)
 	card.add_child(vbox)
 
-	var heading := Label.new()
+	var heading: Label = Label.new()
 	heading.text = "SHIFT MENU"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UIStyle.style_title_label(heading, 42)
@@ -508,7 +514,7 @@ func _build_pause_overlay() -> void:
 	heading.add_theme_constant_override("outline_size", 8)
 	vbox.add_child(heading)
 
-	var resume_btn := Button.new()
+	var resume_btn: Button = Button.new()
 	resume_btn.text = "RESUME SHIFT"
 	resume_btn.custom_minimum_size = Vector2(0, 68)
 	UIStyle.style_pill_button(resume_btn, UIStyle.AMBER)
@@ -524,7 +530,7 @@ func _build_pause_overlay() -> void:
 	_pause_mute_btn.pressed.connect(func() -> void: mute_toggled.emit())
 	vbox.add_child(_pause_mute_btn)
 
-	var leave_btn := Button.new()
+	var leave_btn: Button = Button.new()
 	leave_btn.text = "LEAVE TO TITLE"
 	leave_btn.custom_minimum_size = Vector2(0, 64)
 	UIStyle.style_pill_button(leave_btn, UIStyle.CHERRY)
@@ -539,24 +545,24 @@ func _build_summary_overlay() -> void:
 	_summary_overlay.visible = false
 	_root.add_child(_summary_overlay)
 
-	var dim := ColorRect.new()
+	var dim: ColorRect = ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color(0.06, 0.04, 0.12, 0.78)
 	_summary_overlay.add_child(dim)
 
-	var center := CenterContainer.new()
+	var center: CenterContainer = CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_summary_overlay.add_child(center)
 
-	var card := PanelContainer.new()
+	var card: PanelContainer = PanelContainer.new()
 	card.custom_minimum_size = Vector2(560, 0)
 	center.add_child(card)
 
-	var vbox := VBoxContainer.new()
+	var vbox: VBoxContainer = VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 14)
 	card.add_child(vbox)
 
-	var heading := Label.new()
+	var heading: Label = Label.new()
 	heading.text = "SHIFT COMPLETE!"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UIStyle.style_title_label(heading, 44)
@@ -572,8 +578,8 @@ func _build_summary_overlay() -> void:
 	_summary_stars_label.add_theme_constant_override("outline_size", 8)
 	vbox.add_child(_summary_stars_label)
 
-	var stats_panel := PanelContainer.new()
-	var sp_style := StyleBoxFlat.new()
+	var stats_panel: PanelContainer = PanelContainer.new()
+	var sp_style: StyleBoxFlat = StyleBoxFlat.new()
 	sp_style.bg_color = Color("FFF7EB")
 	sp_style.border_color = UIStyle.INK
 	sp_style.set_border_width_all(3)
@@ -603,7 +609,7 @@ func _build_summary_overlay() -> void:
 	_summary_wait_label.visible = false
 	vbox.add_child(_summary_wait_label)
 
-	var btn_row := HBoxContainer.new()
+	var btn_row: HBoxContainer = HBoxContainer.new()
 	btn_row.add_theme_constant_override("separation", 14)
 	vbox.add_child(btn_row)
 
@@ -616,7 +622,7 @@ func _build_summary_overlay() -> void:
 	_summary_rematch_btn.pressed.connect(func() -> void: rematch_requested.emit())
 	btn_row.add_child(_summary_rematch_btn)
 
-	var title_btn := Button.new()
+	var title_btn: Button = Button.new()
 	title_btn.text = "TITLE"
 	title_btn.custom_minimum_size = Vector2(0, 70)
 	title_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -627,24 +633,26 @@ func _build_summary_overlay() -> void:
 
 
 func _make_hud_pill(bg: Color, border: Color) -> PanelContainer:
-	var p := PanelContainer.new()
-	var box := StyleBoxFlat.new()
+	var p: PanelContainer = PanelContainer.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = bg
 	box.border_color = border
 	box.set_border_width_all(3)
 	box.border_width_bottom = 6
 	box.set_corner_radius_all(12)
 	box.content_margin_left = 12.0
-	box.content_margin_top = 7.0
+	box.content_margin_top = 6.0
 	box.content_margin_right = 12.0
-	box.content_margin_bottom = 7.0
+	box.content_margin_bottom = 6.0
 	p.add_theme_stylebox_override("panel", box)
 	return p
 
 
 func _make_hud_label(txt: String, font_size: int, col: Color, display: bool) -> Label:
-	var lbl := Label.new()
+	var lbl: Label = Label.new()
 	lbl.text = txt
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if display and _display_font != null:
 		lbl.add_theme_font_override("font", _display_font)
 	elif _bold_font != null:
@@ -674,9 +682,9 @@ func is_modal_open() -> bool:
 
 
 func update_stats(time_left: float, coins: int, combo: int, rep_stars: int = 5, coins_changed: bool = false) -> void:
-	var secs := maxi(0, int(ceil(time_left)))
-	var mm := secs / 60
-	var ss := secs % 60
+	var secs: int = maxi(0, int(ceil(time_left)))
+	var mm: int = secs / 60
+	var ss: int = secs % 60
 	_timer_label.text = "%d:%02d" % [mm, ss]
 	_timer_label.add_theme_color_override("font_color", UIStyle.CHERRY if secs <= 20 else UIStyle.INK)
 
@@ -684,15 +692,15 @@ func update_stats(time_left: float, coins: int, combo: int, rep_stars: int = 5, 
 	if coins_changed:
 		_pulse_control(_coins_pill)
 
-	var star_txt := ""
-	for i in range(5):
+	var star_txt: String = ""
+	for i: int in range(5):
 		star_txt += "★" if i < rep_stars else "☆"
 	_stars_label.text = star_txt
 	_stars_label.add_theme_color_override("font_color", Color("FFD166") if rep_stars >= 3 else UIStyle.CHERRY)
 
 	if combo >= 2:
 		_combo_pill.visible = true
-		var mult := "1.5x" if combo >= 4 else ("1.3x" if combo == 3 else "1.15x")
+		var mult: String = "1.5x" if combo >= 4 else ("1.3x" if combo == 3 else "1.15x")
 		_combo_label.text = "STREAK x%d (%s)" % [combo, mult]
 	else:
 		_combo_pill.visible = false
@@ -739,57 +747,60 @@ func update_dash_cooldown(ratio: float) -> void:
 func update_order_tickets(orders: Array, focused_id: int = -1) -> void:
 	_focused_order_id = focused_id
 	var sig_parts: PackedStringArray = PackedStringArray()
-	for order in orders:
+	for order_v: Variant in orders:
+		var order: Dictionary = order_v as Dictionary
 		sig_parts.append("%d:%s:%d" % [
 			int(order.get("id", -1)),
 			"1" if bool(order.get("stamped", false)) else "0",
 			1 if int(order.get("id", -1)) == focused_id else 0,
 		])
-	var new_sig := ",".join(sig_parts)
+	var new_sig: String = ",".join(sig_parts)
 
 	if new_sig == _ticket_sig:
-		for order in orders:
-			var oid := int(order.get("id", -1))
+		for order_v: Variant in orders:
+			var order: Dictionary = order_v as Dictionary
+			var oid: int = int(order.get("id", -1))
 			if _ticket_bars.has(oid):
-				var bar_fill: ColorRect = _ticket_bars[oid]
+				var bar_fill: ColorRect = _ticket_bars[oid] as ColorRect
 				if is_instance_valid(bar_fill):
-					var pat := float(order.get("patience", 50.0))
-					var max_pat := maxf(1.0, float(order.get("max_patience", 100.0)))
-					var ratio := clampf(pat / max_pat, 0.0, 1.0)
+					var pat: float = float(order.get("patience", 50.0))
+					var max_pat: float = maxf(1.0, float(order.get("max_patience", 100.0)))
+					var ratio: float = clampf(pat / max_pat, 0.0, 1.0)
 					bar_fill.anchor_right = ratio
 					bar_fill.color = UIStyle.LIME if ratio > 0.5 else (UIStyle.AMBER if ratio > 0.25 else UIStyle.CHERRY)
 		return
 
 	_ticket_sig = new_sig
 	_ticket_bars.clear()
-	for c in _tickets_row.get_children():
+	for c: Node in _tickets_row.get_children():
 		c.queue_free()
 
 	if orders.is_empty():
-		var empty_pill := _make_hud_pill(Color(0.14, 0.10, 0.22, 0.80), Color("3AF2E6"))
-		var lbl := _make_hud_label("Opening the bar — first guest arriving...", 15, UIStyle.TEXT_LIGHT, false)
+		var empty_pill: PanelContainer = _make_hud_pill(Color(0.14, 0.10, 0.20, 0.82), Color("3AF2E6"))
+		var lbl: Label = _make_hud_label("Opening the bar — first guest arriving...", 15, UIStyle.TEXT_LIGHT, false)
 		empty_pill.add_child(lbl)
 		_tickets_row.add_child(empty_pill)
 		return
 
-	for order in orders:
-		var oid := int(order.get("id", -1))
-		var dish_id := str(order.get("dish_id", Recipes.DISH_ASTRO_BURGER))
-		var monster_id := str(order.get("monster_id", "slime"))
-		var stamped := bool(order.get("stamped", false))
-		var is_focused := (oid == focused_id)
-		var patience := float(order.get("patience", 60.0))
-		var max_pat := maxf(1.0, float(order.get("max_patience", 100.0)))
-		var ratio := clampf(patience / max_pat, 0.0, 1.0)
+	for order_v: Variant in orders:
+		var order: Dictionary = order_v as Dictionary
+		var oid: int = int(order.get("id", -1))
+		var dish_id: String = str(order.get("dish_id", Recipes.DISH_ASTRO_BURGER))
+		var monster_id: String = str(order.get("monster_id", "slime"))
+		var stamped: bool = bool(order.get("stamped", false))
+		var is_focused: bool = (oid == focused_id)
+		var patience: float = float(order.get("patience", 60.0))
+		var max_pat: float = maxf(1.0, float(order.get("max_patience", 100.0)))
+		var ratio: float = clampf(patience / max_pat, 0.0, 1.0)
 
-		var recipe := Recipes.get_recipe(dish_id)
-		var m_spec := MonsterSpriteDB.get_spec(monster_id)
-		var accent: Color = recipe.get("accent", UIStyle.AMBER)
+		var recipe: Dictionary = Recipes.get_recipe(dish_id)
+		var m_spec: Dictionary = MonsterSpriteDB.get_spec(monster_id)
+		var accent: Color = recipe.get("accent", UIStyle.AMBER) as Color
 
-		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(198, 0)
+		var card: PanelContainer = PanelContainer.new()
+		card.custom_minimum_size = Vector2(194, 0)
 		card.mouse_filter = Control.MOUSE_FILTER_STOP
-		var box := StyleBoxFlat.new()
+		var box: StyleBoxFlat = StyleBoxFlat.new()
 		box.bg_color = Color("FFF8EC") if is_focused else UIStyle.PARCHMENT
 		box.border_color = Color("36F5E8") if is_focused else UIStyle.INK
 		box.set_border_width_all(4 if is_focused else 3)
@@ -801,52 +812,52 @@ func update_order_tickets(orders: Array, focused_id: int = -1) -> void:
 		box.content_margin_bottom = 7.0
 		card.add_theme_stylebox_override("panel", box)
 
-		# Tap any ticket to focus its next-step glowing beacon!
-		var captured_oid := oid
+		var captured_oid: int = oid
 		card.gui_input.connect(func(ev: InputEvent) -> void:
 			if (ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed) or (ev is InputEventScreenTouch and (ev as InputEventScreenTouch).pressed):
 				ticket_focused.emit(captured_oid)
 		)
 
-		var v := VBoxContainer.new()
+		var v: VBoxContainer = VBoxContainer.new()
 		v.add_theme_constant_override("separation", 3)
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(v)
 
-		var hdr := HBoxContainer.new()
+		var hdr: HBoxContainer = HBoxContainer.new()
 		hdr.add_theme_constant_override("separation", 4)
 		hdr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(hdr)
 
-		var title := _make_hud_label(str(recipe.get("short", "DISH")), 15, UIStyle.INK, false)
+		var title: Label = _make_hud_label(str(recipe.get("short", "DISH")), 15, UIStyle.INK, false)
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hdr.add_child(title)
 
-		# ChefBBT stamp box badge
-		var stamp_chip := _make_mini_chip("★BBT" if stamped else "☐BBT", Color("26A69A") if stamped else Color("D8C5AE"), UIStyle.TEXT_LIGHT if stamped else UIStyle.TEXT_DARK)
+		var stamp_chip: PanelContainer = _make_mini_chip("★BBT" if stamped else "☐BBT", Color("26A69A") if stamped else Color("D8C5AE"), UIStyle.TEXT_LIGHT if stamped else UIStyle.TEXT_DARK)
 		hdr.add_child(stamp_chip)
 
-		var pay := _make_hud_label("$%d" % int(recipe.get("reward", 35)), 14, accent.darkened(0.18), false)
+		var pay: Label = _make_hud_label("$%d" % int(recipe.get("reward", 35)), 14, accent.darkened(0.18), false)
 		hdr.add_child(pay)
 
-		var chips_row := HBoxContainer.new()
+		var chips_row: HBoxContainer = HBoxContainer.new()
 		chips_row.add_theme_constant_override("separation", 4)
 		chips_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(chips_row)
 
-		var m_badge := _make_mini_chip(str(m_spec.get("display_name", "Guest")), m_spec.get("accent", UIStyle.TEAL))
+		var m_accent: Color = m_spec.get("accent", UIStyle.TEAL) as Color
+		var m_badge: PanelContainer = _make_mini_chip(str(m_spec.get("display_name", "Guest")), m_accent)
 		chips_row.add_child(m_badge)
 
-		for chip in recipe.get("chips", []):
+		var chips_arr: Array = recipe.get("chips", []) as Array
+		for chip: Variant in chips_arr:
 			chips_row.add_child(_make_mini_chip(str(chip), Color("E8D5BD"), UIStyle.TEXT_DARK))
 
-		var bar_bg := ColorRect.new()
+		var bar_bg: ColorRect = ColorRect.new()
 		bar_bg.custom_minimum_size = Vector2(0, 8)
 		bar_bg.color = Color("3B2A26")
 		bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(bar_bg)
 
-		var bar_fill := ColorRect.new()
+		var bar_fill: ColorRect = ColorRect.new()
 		bar_fill.anchor_right = ratio
 		bar_fill.anchor_bottom = 1.0
 		bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -858,9 +869,9 @@ func update_order_tickets(orders: Array, focused_id: int = -1) -> void:
 
 
 func _make_mini_chip(txt: String, bg: Color, fg: Color = UIStyle.INK) -> PanelContainer:
-	var p := PanelContainer.new()
+	var p: PanelContainer = PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var s := StyleBoxFlat.new()
+	var s: StyleBoxFlat = StyleBoxFlat.new()
 	s.bg_color = bg
 	s.set_corner_radius_all(6)
 	s.content_margin_left = 5.0
@@ -868,7 +879,7 @@ func _make_mini_chip(txt: String, bg: Color, fg: Color = UIStyle.INK) -> PanelCo
 	s.content_margin_right = 5.0
 	s.content_margin_bottom = 2.0
 	p.add_theme_stylebox_override("panel", s)
-	var lbl := Label.new()
+	var lbl: Label = Label.new()
 	lbl.text = txt
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if _semibold_font != null:
@@ -933,19 +944,19 @@ func show_shift_summary(summary: Dictionary, is_host: bool) -> void:
 	if joystick != null:
 		joystick.reset_to_center()
 
-	var coins := int(summary.get("coins", 0))
-	var served := int(summary.get("served", 0))
-	var missed := int(summary.get("missed", 0))
-	var best_combo := int(summary.get("best_combo", 0))
-	var stars := int(summary.get("stars", 5))
-	var grounded := bool(summary.get("grounded", false))
+	var coins: int = int(summary.get("coins", 0))
+	var served: int = int(summary.get("served", 0))
+	var missed: int = int(summary.get("missed", 0))
+	var best_combo: int = int(summary.get("best_combo", 0))
+	var stars: int = int(summary.get("stars", 5))
+	var grounded: bool = bool(summary.get("grounded", false))
 
-	var star_str := ""
-	for i in range(5):
+	var star_str: String = ""
+	for i: int in range(5):
 		star_str += "★ " if i < stars else "☆ "
 	_summary_stars_label.text = star_str.strip_edges()
 
-	var extra := "\nGROUNDED IN THE PANTRY! (0 Stars)" if grounded else ""
+	var extra: String = "\nGROUNDED IN THE PANTRY! (0 Stars)" if grounded else ""
 	_summary_stats_label.text = "Coins Earned: $%d\nOrders Served: %d    •    Missed: %d\nBest Clean Streak: x%d%s" % [
 		coins, served, missed, maxi(1, best_combo), extra
 	]
@@ -962,80 +973,83 @@ func _pulse_control(ctrl: Control) -> void:
 	if ctrl == null:
 		return
 	ctrl.pivot_offset = ctrl.size * 0.5
-	var tw := create_tween()
+	var tw: Tween = create_tween()
 	tw.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(ctrl, "scale", Vector2(1.12, 1.12), 0.09)
 	tw.tween_property(ctrl, "scale", Vector2.ONE, 0.14)
 
 
 func _draw_world_overlay() -> void:
-	var font := _bold_font if _bold_font != null else ThemeDB.fallback_font
-	var display_f := _display_font if _display_font != null else font
+	var font: Font = _bold_font if _bold_font != null else ThemeDB.fallback_font
+	var display_f: Font = _display_font if _display_font != null else font
 
-	# 1. Station world-space progress rings
-	for r in _station_rings:
-		var pos: Vector2 = r["pos"]
+	# 1. Station active cooking/chopping/warning progress rings
+	for r_v: Variant in _station_rings:
+		var r: Dictionary = r_v as Dictionary
+		var pos: Vector2 = r["pos"] as Vector2
 		var prog: float = clampf(float(r.get("progress", 0.0)), 0.0, 1.0)
 		var phase: String = str(r.get("phase", ""))
 		var tag: String = str(r.get("tag", ""))
 
 		if phase != "tag_only":
-			var radius := 22.0
-			_world_overlay.draw_circle(pos, radius + 4.0, Color(0.12, 0.08, 0.16, 0.84))
-			_world_overlay.draw_arc(pos, radius, 0.0, TAU, 28, Color(0.28, 0.22, 0.30, 0.9), 5.0, true)
+			var radius: float = 20.0
+			_world_overlay.draw_circle(pos, radius + 4.0, Color(0.12, 0.08, 0.12, 0.86))
+			_world_overlay.draw_arc(pos, radius, 0.0, TAU, 28, Color(0.30, 0.22, 0.24, 0.9), 5.0, true)
 
-			var ring_col := UIStyle.AMBER
+			var ring_col: Color = UIStyle.AMBER
 			if phase == "ready":
 				ring_col = UIStyle.LIME
 			elif phase == "warning" or phase == "burning" or phase == "burnt":
-				var flash := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.018)
+				var flash: float = 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.018)
 				ring_col = UIStyle.CHERRY.lerp(Color("FFE26A"), flash * 0.45)
 
-			var sweep := TAU * (1.0 if phase == "ready" else prog)
+			var sweep: float = TAU * (1.0 if phase == "ready" else prog)
 			if sweep > 0.02:
-				_world_overlay.draw_arc(pos, radius, -PI * 0.5, -PI * 0.5 + sweep, 28, ring_col, 6.5, true)
+				_world_overlay.draw_arc(pos, radius, -PI * 0.5, -PI * 0.5 + sweep, 28, ring_col, 6.0, true)
 
 		if not tag.is_empty():
-			var tw := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-			var rect := Rect2(pos.x - tw * 0.5 - 7.0, pos.y - 44.0, tw + 14.0, 21.0)
-			_world_overlay.draw_rect(rect, Color(0.14, 0.10, 0.18, 0.90), true)
-			_world_overlay.draw_rect(rect, Color("FFE2A8"), false, 2.0)
-			_world_overlay.draw_string(font, Vector2(rect.position.x + 7.0, rect.position.y + 15.0), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("FFF7EB"))
+			var tw: float = font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			var rect: Rect2 = Rect2(pos.x - tw * 0.5 - 7.0, pos.y - 42.0, tw + 14.0, 20.0)
+			InkDraw.draw_rrect(_world_overlay, rect, 7.0, Color(0.14, 0.09, 0.11, 0.92), Color("FFE2A8"), 2.0)
+			_world_overlay.draw_string(font, Vector2(rect.position.x + 7.0, rect.position.y + 14.0), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("FFF7EB"))
 
-	# 2. Unobstructed Customer Order Bubbles above monsters across bottom bar
-	for b in _customer_bubbles:
-		var pos: Vector2 = b["pos"]
-		var dish_short: String = str(b.get("dish_short", "ORDER"))
-		var accent: Color = b.get("accent", UIStyle.AMBER)
+	# 2. Compact visual Order Bubbles above monsters perched on bottom bar stools
+	for b_v: Variant in _customer_bubbles:
+		var b: Dictionary = b_v as Dictionary
+		var pos: Vector2 = b["pos"] as Vector2
+		var dish_id: String = str(b.get("dish_id", Recipes.DISH_ASTRO_BURGER))
+		var accent: Color = b.get("accent", UIStyle.AMBER) as Color
 		var ratio: float = clampf(float(b.get("ratio", 1.0)), 0.0, 1.0)
 		var stamped: bool = bool(b.get("stamped", false))
 
-		var bw := 104.0
-		var bh := 42.0
-		var rect := Rect2(pos.x - bw * 0.5, pos.y - bh, bw, bh)
-		_world_overlay.draw_rect(rect, UIStyle.PARCHMENT, true)
-		_world_overlay.draw_rect(Rect2(rect.position.x, rect.position.y, bw, 6.0), accent, true)
-		_world_overlay.draw_rect(rect, Color("26A69A") if stamped else UIStyle.INK, false, 3.0)
-		var label_txt := ("★ " + dish_short) if stamped else dish_short
-		_world_overlay.draw_string(font, Vector2(rect.position.x + 6.0, rect.position.y + 24.0), label_txt, HORIZONTAL_ALIGNMENT_CENTER, bw - 12.0, 14, UIStyle.INK)
+		var bw: float = 68.0
+		var bh: float = 52.0
+		var rect: Rect2 = Rect2(pos.x - bw * 0.5, pos.y - bh, bw, bh)
+		InkDraw.draw_rrect(_world_overlay, rect, 12.0, UIStyle.PARCHMENT, Color("26A69A") if stamped else UIStyle.INK, 3.2)
+		# Illustrated dish silhouette right inside the thought bubble!
+		InkDraw.draw_food_kind(_world_overlay, dish_id, Vector2(pos.x, pos.y - 30.0), 0.85, stamped)
+		if stamped:
+			InkDraw.draw_circle_ink(_world_overlay, Vector2(rect.end.x - 4.0, rect.position.y + 4.0), 9.0, Color("26A69A"), UIStyle.INK, 2.2)
+			_world_overlay.draw_string(font, Vector2(rect.end.x - 9.0, rect.position.y + 8.0), "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("FFE26A"))
 
-		var bar_rect := Rect2(rect.position.x + 8.0, rect.position.y + 30.0, bw - 16.0, 6.0)
+		var bar_rect: Rect2 = Rect2(rect.position.x + 8.0, rect.position.y + bh - 11.0, bw - 16.0, 6.0)
 		_world_overlay.draw_rect(bar_rect, Color("3A2824"), true)
-		var fill_col := UIStyle.LIME if ratio > 0.5 else (UIStyle.AMBER if ratio > 0.25 else UIStyle.CHERRY)
+		var fill_col: Color = UIStyle.LIME if ratio > 0.5 else (accent if ratio > 0.25 else UIStyle.CHERRY)
 		_world_overlay.draw_rect(Rect2(bar_rect.position, Vector2(bar_rect.size.x * ratio, bar_rect.size.y)), fill_col, true)
 
 	# 3. Floating popups
-	for p in _popups:
-		var pos: Vector2 = p["pos"]
+	for p_v: Variant in _popups:
+		var p: Dictionary = p_v as Dictionary
+		var pos: Vector2 = p["pos"] as Vector2
 		var txt: String = str(p["text"])
-		var col: Color = p["color"]
+		var col: Color = p["color"] as Color
 		var age: float = float(p["age"])
 		var dur: float = float(p["duration"])
-		var alpha := clampf(1.0 - maxf(0.0, (age - dur * 0.55) / (dur * 0.45)), 0.0, 1.0)
-		var fsize := 27 if age < 0.14 else 24
-		var draw_col := Color(col.r, col.g, col.b, alpha)
-		var out_col := Color(UIStyle.INK.r, UIStyle.INK.g, UIStyle.INK.b, alpha)
-		var sz := display_f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize)
-		var origin := Vector2(pos.x - sz.x * 0.5, pos.y)
+		var alpha: float = clampf(1.0 - maxf(0.0, (age - dur * 0.55) / (dur * 0.45)), 0.0, 1.0)
+		var fsize: int = 27 if age < 0.14 else 24
+		var draw_col: Color = Color(col.r, col.g, col.b, alpha)
+		var out_col: Color = Color(UIStyle.INK.r, UIStyle.INK.g, UIStyle.INK.b, alpha)
+		var sz: Vector2 = display_f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize)
+		var origin: Vector2 = Vector2(pos.x - sz.x * 0.5, pos.y)
 		_world_overlay.draw_string_outline(display_f, origin, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, 8, out_col)
 		_world_overlay.draw_string(display_f, origin, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, draw_col)
