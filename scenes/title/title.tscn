@@ -128,7 +128,7 @@ offset_right = -24.0
 offset_bottom = -16.0
 grow_horizontal = 0
 grow_vertical = 0
-text = "v0.3  •  SOLO & LAN CO-OP"
+text = "v0.4  •  SPRINT 5A KITCHEN"
 horizontal_alignment = 2
 
 [node name="ToastBanner" type="PanelContainer" parent="UILayer/UI"]

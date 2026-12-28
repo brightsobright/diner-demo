@@ -12,6 +12,8 @@ script = ExtResource("1_script")
 
 [node name="Stations" type="Node3D" parent="."]
 
+[node name="Pets" type="Node3D" parent="."]
+
 [node name="Chefs" type="Node3D" parent="."]
 
 [node name="Customers" type="Node3D" parent="."]
