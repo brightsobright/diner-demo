@@ -29,6 +29,13 @@ const SFX_PATHS: Dictionary = {
 	"shift_start": "res://assets/audio/sfx/cafe_jingle_cafe_open.wav",
 	"shift_end": "res://assets/audio/sfx/cafe_jingle_day_earnings.wav",
 	"trash": "res://assets/audio/sfx/tea_coffee_marshmallow_drop_01.wav",
+	"chop_crisp": "res://assets/audio/sfx/cafe_chop_knife.wav",
+	"stamp": "res://assets/audio/sfx/cafe_receipt_print.wav",
+	"pet_throw": "res://assets/audio/sfx/tea_ui_soft_click_01.wav",
+	"extinguish": "res://assets/audio/sfx/cafe_milk_steam.wav",
+	"curse_glitch": "res://assets/audio/sfx/cafe_kettle_whistle.wav",
+	"cure": "res://assets/audio/sfx/cafe_recipe_unlocked.wav",
+	"dial_yank": "res://assets/audio/sfx/cafe_door_bell.wav",
 }
 
 const POOL_SIZE: int = 8

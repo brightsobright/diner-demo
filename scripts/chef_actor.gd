@@ -36,6 +36,9 @@ var _right_foot: MeshInstance3D
 var _carry_anchor: Node3D
 var _ring_mesh: MeshInstance3D
 var _badge_label: Label3D
+var _curse_halo: Node3D
+var _curse_active: bool = false
+var _curse_flipped: bool = false
 var _pop_tween: Tween
 
 static var _gltf_cache: Dictionary = {}
@@ -208,15 +211,40 @@ func _build_visuals() -> void:
 	if not showcase_mode:
 		_badge_label = Label3D.new()
 		_badge_label.text = "P1" if is_p1 else "P2"
-		_badge_label.font_size = 42
-		_badge_label.outline_size = 12
+		_badge_label.font_size = 40
+		_badge_label.outline_size = 11
 		_badge_label.modulate = ring_col
 		_badge_label.outline_modulate = ink_col
 		_badge_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_badge_label.no_depth_test = true
-		_badge_label.pixel_size = 0.0085
-		_badge_label.position = Vector3(0.0, 2.08, 0.0)
+		_badge_label.pixel_size = 0.0080
+		_badge_label.position = Vector3(0.0, 2.25, 0.0)
 		add_child(_badge_label)
+
+	# Spinning magenta/cyan stars halo when Warped Direction curse is active
+	_curse_halo = Node3D.new()
+	_curse_halo.name = "CurseStarsHalo"
+	_curse_halo.position = Vector3(0.0, 1.82, 0.0)
+	_curse_halo.visible = false
+	add_child(_curse_halo)
+
+	var star_mesh := BoxMesh.new()
+	star_mesh.size = Vector3(0.13, 0.13, 0.13)
+	var mag_mat := StandardMaterial3D.new()
+	mag_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mag_mat.albedo_color = Color("FF5CE1")
+	var cyn_mat := StandardMaterial3D.new()
+	cyn_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cyn_mat.albedo_color = Color("3AF2E6")
+	for i in range(4):
+		var ang := float(i) * PI * 0.5
+		var s_mi := MeshInstance3D.new()
+		s_mi.mesh = star_mesh
+		s_mi.material_override = mag_mat if (i % 2 == 0) else cyn_mat
+		s_mi.position = Vector3(cos(ang) * 0.42, 0.0, sin(ang) * 0.42)
+		s_mi.rotation_degrees = Vector3(45.0, 45.0, 0.0)
+		s_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_curse_halo.add_child(s_mi)
 
 
 func _make_mat(col: Color, roughness: float) -> StandardMaterial3D:
@@ -287,7 +315,18 @@ func apply_network_pose(pos: Vector3, yaw: float, moving: bool) -> void:
 	_net_is_moving = moving
 
 
+func set_warped_curse(active: bool, flipped: bool) -> void:
+	_curse_active = active
+	_curse_flipped = flipped
+	if _curse_halo != null:
+		_curse_halo.visible = active
+
+
 func _process(delta: float) -> void:
+	if _curse_halo != null and _curse_active:
+		_curse_halo.rotation.y += delta * (7.5 if _curse_flipped else 3.6)
+		_curse_halo.position.y = 1.82 + sin(float(Time.get_ticks_msec()) * 0.01) * 0.06
+
 	if showcase_mode:
 		_idle_phase += delta
 		facing_yaw = _net_target_yaw + sin(_idle_phase * 0.75) * 0.28
@@ -366,6 +405,8 @@ func _refresh_held_visual() -> void:
 		return
 
 	var kind := str(held_item.get("kind", ""))
+	if Recipes.is_pet_item(kind):
+		return
 	var mesh_node := _instantiate_item_mesh(kind)
 	if mesh_node != null:
 		mesh_node.scale = Vector3.ONE * 0.72

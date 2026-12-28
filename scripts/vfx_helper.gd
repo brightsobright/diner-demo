@@ -122,6 +122,32 @@ static func create_smoke_emitter() -> CPUParticles3D:
 	return p
 
 
+static func create_fire_emitter() -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.mesh = _get_particle_sphere()
+	p.amount = 14
+	p.lifetime = 0.65
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.26
+	p.direction = Vector3(0.0, 1.0, 0.0)
+	p.spread = 24.0
+	p.gravity = Vector3(0.0, 1.4, 0.0)
+	p.initial_velocity_min = 0.8
+	p.initial_velocity_max = 1.6
+	p.scale_amount_min = 0.85
+	p.scale_amount_max = 1.65
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	grad.colors = PackedColorArray([
+		Color(1.0, 0.90, 0.30, 0.95),
+		Color(1.0, 0.36, 0.16, 0.85),
+		Color(0.85, 0.12, 0.22, 0.0),
+	])
+	p.color_ramp = grad
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+
 static func create_dust_motes_emitter() -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.mesh = _get_particle_sphere()
@@ -251,6 +277,42 @@ static func spawn_burst(parent: Node3D, world_pos: Vector3, kind: String) -> voi
 			p.scale_amount_min = 0.55
 			p.scale_amount_max = 1.1
 			p.color_ramp = _make_fade_gradient(Color("FFE26A"), Color("26A69A"))
+		"stamp":
+			p.mesh = _get_particle_box()
+			p.amount = 14
+			p.lifetime = 0.65
+			p.direction = Vector3(0.0, 1.0, 0.0)
+			p.spread = 65.0
+			p.gravity = Vector3(0.0, -3.2, 0.0)
+			p.initial_velocity_min = 1.8
+			p.initial_velocity_max = 3.4
+			p.scale_amount_min = 0.45
+			p.scale_amount_max = 0.90
+			p.color_ramp = _make_fade_gradient(Color("36F5E8"), Color("FFE26A"))
+		"cure":
+			p.mesh = _get_particle_sphere()
+			p.amount = 18
+			p.lifetime = 0.75
+			p.direction = Vector3(0.0, 1.0, 0.0)
+			p.spread = 75.0
+			p.gravity = Vector3(0.0, 0.6, 0.0)
+			p.initial_velocity_min = 1.6
+			p.initial_velocity_max = 3.4
+			p.scale_amount_min = 0.45
+			p.scale_amount_max = 0.95
+			p.color_ramp = _make_fade_gradient(Color("3AF2E6"), Color("FFF7EB"))
+		"extinguish":
+			p.mesh = _get_particle_sphere()
+			p.amount = 16
+			p.lifetime = 0.85
+			p.direction = Vector3(0.0, 1.0, 0.0)
+			p.spread = 58.0
+			p.gravity = Vector3(0.0, 0.9, 0.0)
+			p.initial_velocity_min = 1.2
+			p.initial_velocity_max = 2.4
+			p.scale_amount_min = 0.70
+			p.scale_amount_max = 1.45
+			p.color_ramp = _make_fade_gradient(Color(0.55, 0.95, 0.96, 0.85), Color(0.85, 0.92, 0.96, 0.0))
 		_:
 			p.mesh = _get_particle_sphere()
 			p.amount = 8

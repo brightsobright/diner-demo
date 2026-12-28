@@ -1,6 +1,8 @@
 class_name DinerJoystick
 extends Control
 ## Responsive multi-touch left-thumb virtual joystick with warm Occult Cozy Diner styling.
+## Snaps cleanly back to dead-center on scene start, release, visibility change, and outside mouse-up,
+## and shows magenta/cyan inverted-arrow flicker when Warped Direction curse is active.
 
 const OUTER_RADIUS: float = 76.0
 const KNOB_RADIUS: float = 34.0
@@ -14,15 +16,49 @@ var _base_center: Vector2 = Vector2.ZERO
 var _knob_offset: Vector2 = Vector2.ZERO
 var _is_pressed: bool = false
 
+var _warped_cursed: bool = false
+var _warped_flipped: bool = false
+var _flicker_time: float = 0.0
+
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_reset_base_center()
+	_release()
 	resized.connect(_reset_base_center)
+	visibility_changed.connect(_on_visibility_changed)
+	call_deferred("_reset_base_center")
+
+
+func _process(delta: float) -> void:
+	if _warped_cursed:
+		_flicker_time += delta
+		queue_redraw()
+
+
+func set_warped_visual(cursed: bool, flipped: bool) -> void:
+	var changed := (cursed != _warped_cursed) or (flipped != _warped_flipped)
+	_warped_cursed = cursed
+	_warped_flipped = flipped
+	if changed:
+		queue_redraw()
+
+
+func reset_to_center() -> void:
+	_release()
+
+
+func _on_visibility_changed() -> void:
+	if not is_visible_in_tree():
+		_release()
+	else:
+		_reset_base_center()
 
 
 func _reset_base_center() -> void:
-	_base_center = Vector2(maxf(OUTER_RADIUS + 20.0, size.x * 0.44), maxf(OUTER_RADIUS + 20.0, size.y * 0.56))
+	if not _is_pressed:
+		_knob_offset = Vector2.ZERO
+		output = Vector2.ZERO
+	_base_center = Vector2(maxf(OUTER_RADIUS + 18.0, size.x * 0.44), maxf(OUTER_RADIUS + 18.0, size.y * 0.56))
 	queue_redraw()
 
 
@@ -38,8 +74,8 @@ func _input(event: InputEvent) -> void:
 				_touch_index = ev.index
 				_is_pressed = true
 				_base_center = Vector2(
-					clampf(local_pos.x, OUTER_RADIUS + 8.0, size.x - OUTER_RADIUS - 8.0),
-					clampf(local_pos.y, OUTER_RADIUS + 8.0, size.y - OUTER_RADIUS - 8.0)
+					clampf(local_pos.x, OUTER_RADIUS + 8.0, maxf(OUTER_RADIUS + 8.0, size.x - OUTER_RADIUS - 8.0)),
+					clampf(local_pos.y, OUTER_RADIUS + 8.0, maxf(OUTER_RADIUS + 8.0, size.y - OUTER_RADIUS - 8.0))
 				)
 				_update_knob(local_pos)
 		elif ev.index == _touch_index:
@@ -51,9 +87,13 @@ func _input(event: InputEvent) -> void:
 			var local_pos: Vector2 = get_global_transform().affine_inverse() * ev.position
 			_update_knob(local_pos)
 
+	elif event is InputEventMouseButton and _mouse_active:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
+			_release()
+
 
 func _gui_input(event: InputEvent) -> void:
-	# Desktop mouse fallback (when no multi-touch finger is driving the joystick)
 	if _touch_index != -1:
 		return
 	if event is InputEventMouseButton:
@@ -77,7 +117,6 @@ func _update_knob(local_pos: Vector2) -> void:
 	var dist := delta.length()
 	if dist > OUTER_RADIUS:
 		delta = delta.normalized() * OUTER_RADIUS
-		dist = OUTER_RADIUS
 	_knob_offset = delta
 
 	var norm := delta / OUTER_RADIUS
@@ -99,19 +138,43 @@ func _release() -> void:
 
 
 func _draw() -> void:
-	var ring_alpha := 0.72 if _is_pressed else 0.48
+	var ring_alpha := 0.76 if _is_pressed else 0.52
+	var outer_col := Color(0.96, 0.85, 0.68, ring_alpha)
+	var well_col := Color(0.11, 0.08, 0.16, ring_alpha * 0.78)
+	var pip_col := Color(1.0, 0.86, 0.62, ring_alpha * 0.65)
+	var knob_col := Color("E07A3F") if _is_pressed else Color("F5E8D3")
+
+	if _warped_cursed:
+		var flick := 0.5 + 0.5 * sin(_flicker_time * 18.0)
+		var mag := Color("FF5CE1")
+		var cyn := Color("3AF2E6")
+		outer_col = mag.lerp(cyn, flick)
+		outer_col.a = 0.95
+		well_col = Color(0.18, 0.06, 0.24, 0.72)
+		pip_col = cyn.lerp(mag, flick)
+		if _warped_flipped:
+			knob_col = Color("FF5CE1") if _is_pressed else Color("C88BFF")
+
 	# Soft outer dark ink well
-	draw_circle(_base_center, OUTER_RADIUS, Color(0.11, 0.08, 0.16, ring_alpha * 0.78))
-	draw_arc(_base_center, OUTER_RADIUS, 0.0, TAU, 40, Color(0.96, 0.85, 0.68, ring_alpha), 4.0, true)
-	draw_arc(_base_center, OUTER_RADIUS * 0.52, 0.0, TAU, 28, Color(0.96, 0.85, 0.68, ring_alpha * 0.25), 2.0, true)
+	draw_circle(_base_center, OUTER_RADIUS, well_col)
+	draw_arc(_base_center, OUTER_RADIUS, 0.0, TAU, 40, outer_col, 5.0 if _warped_cursed else 4.0, true)
+	draw_arc(_base_center, OUTER_RADIUS * 0.52, 0.0, TAU, 28, Color(outer_col.r, outer_col.g, outer_col.b, ring_alpha * 0.28), 2.0, true)
 
-	# Subtle cardinal pips
+	# Cardinal pips — flip into glitchy inward-pointing arrows when Warped Direction is reversed!
 	for dir in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-		draw_circle(_base_center + dir * (OUTER_RADIUS - 14.0), 4.0, Color(1.0, 0.86, 0.62, ring_alpha * 0.65))
+		var p: Vector2 = _base_center + dir * (OUTER_RADIUS - 14.0)
+		if _warped_cursed and _warped_flipped:
+			var perp := Vector2(-dir.y, dir.x)
+			var tip := p - dir * 10.0
+			var wing1 := p + dir * 4.0 + perp * 6.0
+			var wing2 := p + dir * 4.0 - perp * 6.0
+			draw_colored_polygon(PackedVector2Array([tip, wing1, wing2]), pip_col)
+		else:
+			draw_circle(p, 4.0, pip_col)
 
-	# Tactile chunky thumb knob
+	# Tactile chunky thumb knob cleanly centered when released
 	var knob_pos := _base_center + _knob_offset
 	draw_circle(knob_pos + Vector2(0.0, 5.0), KNOB_RADIUS, Color(0.16, 0.11, 0.11, 0.72))
-	draw_circle(knob_pos, KNOB_RADIUS, Color("E07A3F") if _is_pressed else Color("F5E8D3"))
+	draw_circle(knob_pos, KNOB_RADIUS, knob_col)
 	draw_arc(knob_pos, KNOB_RADIUS, 0.0, TAU, 32, Color("2A1E1C"), 4.0, true)
 	draw_circle(knob_pos - Vector2(7.0, 8.0), KNOB_RADIUS * 0.28, Color(1.0, 0.98, 0.94, 0.45))
